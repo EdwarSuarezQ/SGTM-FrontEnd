@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Navigate, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/outline";
 
@@ -8,7 +8,7 @@ function Login() {
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
-  const { login, loginDemo } = useAuth();
+  const { login, loginDemo, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -51,6 +51,8 @@ function Login() {
   };
 
   const handleDemo = () => entrar("demo", loginDemo);
+
+  if (isAuthenticated && !enviando) return <Navigate to={from} replace />;
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#e9f5ff] p-4">
