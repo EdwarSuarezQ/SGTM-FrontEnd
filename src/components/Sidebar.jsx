@@ -13,9 +13,6 @@ import {
   ArrowDownTrayIcon,
   BuildingStorefrontIcon,
   UserCircleIcon,
-  ChevronDoubleLeftIcon,
-  ChevronDoubleRightIcon,
-  XMarkIcon,
 } from "@heroicons/react/24/outline";
 
 const TODOS = ["admin", "empleado", "cliente"];
@@ -70,7 +67,7 @@ const claseEnlace = (activo, colapsado) =>
     colapsado ? "justify-center h-11 w-11 mx-auto" : "gap-3 px-3 py-2.5"
   } ${activo ? "bg-blue-600 text-white" : "text-gray-300 hover:bg-gray-700 hover:text-white"}`;
 
-function MenuEscritorio({ colapsado, onAlternar }) {
+function MenuEscritorio({ colapsado }) {
   const secciones = useSeccionesDelRol();
   const [ayuda, setAyuda] = useState(null);
 
@@ -120,28 +117,6 @@ function MenuEscritorio({ colapsado, onAlternar }) {
         ))}
       </nav>
 
-      <button
-        type="button"
-        onClick={() => {
-          setAyuda(null);
-          onAlternar();
-        }}
-        className={`flex items-center border-t border-gray-700 text-gray-300 hover:text-white hover:bg-gray-700 h-12 ${
-          colapsado ? "justify-center" : "gap-3 px-5"
-        }`}
-        aria-label={colapsado ? "Expandir menú" : "Contraer menú"}
-        aria-expanded={!colapsado}
-      >
-        {colapsado ? (
-          <ChevronDoubleRightIcon className="w-5 h-5" />
-        ) : (
-          <>
-            <ChevronDoubleLeftIcon className="w-5 h-5" />
-            <span className="text-sm">Contraer menú</span>
-          </>
-        )}
-      </button>
-
       {colapsado && ayuda && (
         <div
           role="tooltip"
@@ -189,18 +164,6 @@ function MenuMovil({ abierto, onCerrar }) {
         }`}
         aria-label="Menú principal"
       >
-        <div className="flex items-center justify-between px-4 h-12 border-b border-gray-700">
-          <span className="text-sm font-semibold">Menú</span>
-          <button
-            type="button"
-            onClick={onCerrar}
-            className="p-1 rounded text-gray-300 hover:text-white hover:bg-gray-700"
-            aria-label="Cerrar menú"
-            tabIndex={abierto ? 0 : -1}
-          >
-            <XMarkIcon className="w-5 h-5" />
-          </button>
-        </div>
         <nav className="flex-1 overflow-y-auto px-2 pt-4">
           {secciones.map((seccion) => (
             <div key={seccion.titulo} className="mb-4">
@@ -230,10 +193,10 @@ function MenuMovil({ abierto, onCerrar }) {
   );
 }
 
-export default function Sidebar({ isOpen, onClose, isCollapsed, onToggleCollapse }) {
+export default function Sidebar({ isOpen, onClose, isCollapsed }) {
   return (
     <>
-      <MenuEscritorio colapsado={isCollapsed} onAlternar={onToggleCollapse} />
+      <MenuEscritorio colapsado={isCollapsed} />
       <MenuMovil abierto={isOpen} onCerrar={onClose} />
     </>
   );

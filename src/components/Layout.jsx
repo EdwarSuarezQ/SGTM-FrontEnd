@@ -37,7 +37,6 @@ export default function Layout() {
           isOpen={menuMovilAbierto}
           onClose={cerrarMenuMovil}
           isCollapsed={menuContraido}
-          onToggleCollapse={alternarContraido}
         />
 
         <div className="flex-1 flex flex-col min-h-[calc(100vh-4rem)] min-w-0">

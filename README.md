@@ -1,6 +1,6 @@
 # SGTM · Frontend
 
-[![CI](https://github.com/EdwarSuarezQ/SGTM-FrontEnd-/actions/workflows/ci.yml/badge.svg)](https://github.com/EdwarSuarezQ/SGTM-FrontEnd-/actions/workflows/ci.yml)
+[![CI](https://github.com/EdwarSuarezQ/SGTM-FrontEnd/actions/workflows/ci.yml/badge.svg)](https://github.com/EdwarSuarezQ/SGTM-FrontEnd/actions/workflows/ci.yml)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 ![Vite](https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)
@@ -39,7 +39,7 @@ API: [SGTM-BackEnd](https://github.com/EdwarSuarezQ/SGTM-BackEnd)
 - **Siete módulos:** tareas, embarques, rutas, facturas, personal, embarcaciones y almacenes, con búsqueda, filtros y paginación.
 - **Formularios en páginas propias** (`/embarques/nuevo`, `/embarques/:id/editar`…), con validación campo por campo y enlace para volver a la lista.
 - **Permisos por rol:** el administrador ve todo; el empleado, sus tareas y la información de consulta; el cliente, embarques y facturas. Las rutas sin permiso no se muestran en el menú.
-- **Menú lateral:** en computador se contrae a una franja de íconos (con el nombre al pasar el mouse) y recuerda tu elección; en móvil se abre como panel deslizable.
+- **Menú lateral:** en computador, el botón ☰ de la barra superior lo contrae a una franja de íconos (con el nombre al pasar el mouse) y recuerda tu elección; en móvil se abre como panel deslizable.
 - **Estadísticas y exportación** de datos a Excel.
 - **Servidor dormido:** si la API tarda más de 3 s en responder, aparece el aviso «Despertando el servidor…».
 - **Carga por partes:** cada página se descarga solo cuando se visita.
@@ -63,8 +63,8 @@ API: [SGTM-BackEnd](https://github.com/EdwarSuarezQ/SGTM-BackEnd)
 Requisitos: Node.js 22 o superior y la [API](https://github.com/EdwarSuarezQ/SGTM-BackEnd) en ejecución.
 
 ```bash
-git clone https://github.com/EdwarSuarezQ/SGTM-FrontEnd-.git
-cd SGTM-FrontEnd-
+git clone https://github.com/EdwarSuarezQ/SGTM-FrontEnd.git
+cd SGTM-FrontEnd
 npm install
 cp .env.example .env
 npm run dev
