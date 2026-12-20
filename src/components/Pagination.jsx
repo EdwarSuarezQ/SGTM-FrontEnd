@@ -1,4 +1,3 @@
-import React from "react";
 
 const Pagination = ({
   currentPage = 1,
@@ -40,7 +39,6 @@ const Pagination = ({
 
   return (
     <div className="border-t border-gray-200 px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
-      {}
       <div className="flex items-center gap-2">
         <label className="text-gray-700 text-sm">Mostrando:</label>
         <select
@@ -59,10 +57,8 @@ const Pagination = ({
         <span className="text-gray-700 text-sm">registros por página</span>
       </div>
 
-      {}
       {totalPages > 1 && (
         <div className="flex justify-center items-center gap-1">
-          {}
           <button
             onClick={() => onPageChange(1)}
             disabled={currentPage === 1}
@@ -72,7 +68,6 @@ const Pagination = ({
             «
           </button>
           
-          {}
           <button
             onClick={() => onPageChange(currentPage - 1)}
             disabled={currentPage === 1}
@@ -82,7 +77,6 @@ const Pagination = ({
             ‹
           </button>
 
-          {}
           {pageNumbers.map((page) => (
             <button
               key={page}
@@ -97,7 +91,6 @@ const Pagination = ({
             </button>
           ))}
 
-          {}
           <button
             onClick={() => onPageChange(currentPage + 1)}
             disabled={currentPage === totalPages}
@@ -107,7 +100,6 @@ const Pagination = ({
             ›
           </button>
 
-          {}
           <button
             onClick={() => onPageChange(totalPages)}
             disabled={currentPage === totalPages}
@@ -119,7 +111,6 @@ const Pagination = ({
         </div>
       )}
 
-      {}
       <div className="text-gray-700 text-sm text-center md:text-right">
         Mostrando <span className="font-medium">{startItem}</span> - <span className="font-medium">{endItem}</span> de <span className="font-medium">{totalItems}</span> registros
       </div>

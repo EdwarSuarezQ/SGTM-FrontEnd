@@ -1,4 +1,3 @@
-import React from 'react';
 
 const Loader = ({ size = "md", color = "text-gray-600", className = "" }) => {
   const sizeMap = {

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import { toast } from "react-hot-toast";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
@@ -22,6 +22,55 @@ import QuickActions from "../components/dashboard/QuickActions";
 const ACTIVITY_TYPES = {
   TASK: "task",
   USER: "user",
+};
+const getValidDate = (obj) => {
+  const dateKeys = [
+    "fechaActualizacion",
+    "updatedAt",
+    "fechaCreacion",
+    "createdAt",
+    "fecha",
+    "fechaRegistro",
+  ];
+
+  for (const key of dateKeys) {
+    if (obj[key]) {
+      const date = new Date(obj[key]);
+      if (!isNaN(date.getTime())) return date;
+    }
+  }
+  return new Date();
+};
+const createPersonalActivities = (personal) => {
+  return personal.map((p) => ({
+    id: p._id || p.id || `personal-${Math.random().toString(36).substr(2, 9)}`,
+    type: ACTIVITY_TYPES.USER,
+    action: "Registro",
+    description: `Nuevo personal: ${p.nombre || p.name || "Sin nombre"}`,
+    time: formatDistanceToNow(getValidDate(p), {
+      addSuffix: true,
+      locale: es,
+    }),
+    timestamp: getValidDate(p).getTime(),
+  }));
+};
+const createTaskActivities = (tareas) => {
+  return tareas.map((t) => {
+    const estado = t.estado || t.status || "";
+    const esCompletada = ["completada", "terminada"].includes(estado.toLowerCase());
+
+    return {
+      id: t._id || t.id || `task-${Math.random().toString(36).substr(2, 9)}`,
+      type: ACTIVITY_TYPES.TASK,
+      action: esCompletada ? "Completada" : "Pendiente",
+      description: `Tarea: ${t.titulo || t.nombre || t.descripcion || "Tarea sin título"}`,
+      time: formatDistanceToNow(getValidDate(t), {
+        addSuffix: true,
+        locale: es,
+      }),
+      timestamp: getValidDate(t).getTime(),
+    };
+  });
 };
 const useDashboardData = () => {
   const { user } = useAuth();
@@ -46,55 +95,6 @@ const useDashboardData = () => {
     if (Array.isArray(response)) return response;
     return [];
   }, []);
-  const getValidDate = (obj) => {
-    const dateKeys = [
-      "fechaActualizacion",
-      "updatedAt",
-      "fechaCreacion",
-      "createdAt",
-      "fecha",
-      "fechaRegistro",
-    ];
-
-    for (const key of dateKeys) {
-      if (obj[key]) {
-        const date = new Date(obj[key]);
-        if (!isNaN(date.getTime())) return date;
-      }
-    }
-    return new Date();
-  };
-  const createPersonalActivities = (personal) => {
-    return personal.map((p) => ({
-      id: p._id || p.id || `personal-${Math.random().toString(36).substr(2, 9)}`,
-      type: ACTIVITY_TYPES.USER,
-      action: "Registro",
-      description: `Nuevo personal: ${p.nombre || p.name || "Sin nombre"}`,
-      time: formatDistanceToNow(getValidDate(p), {
-        addSuffix: true,
-        locale: es,
-      }),
-      timestamp: getValidDate(p).getTime(),
-    }));
-  };
-  const createTaskActivities = (tareas) => {
-    return tareas.map((t) => {
-      const estado = t.estado || t.status || "";
-      const esCompletada = ["completada", "terminada"].includes(estado.toLowerCase());
-
-      return {
-        id: t._id || t.id || `task-${Math.random().toString(36).substr(2, 9)}`,
-        type: ACTIVITY_TYPES.TASK,
-        action: esCompletada ? "Completada" : "Pendiente",
-        description: `Tarea: ${t.titulo || t.nombre || t.descripcion || "Tarea sin título"}`,
-        time: formatDistanceToNow(getValidDate(t), {
-          addSuffix: true,
-          locale: es,
-        }),
-        timestamp: getValidDate(t).getTime(),
-      };
-    });
-  };
   const fetchDashboardData = useCallback(async () => {
     try {
       setLoading(true);
@@ -159,7 +159,7 @@ const useDashboardData = () => {
     } finally {
       setLoading(false);
     }
-  }, [extractData]);
+  }, [extractData, user]);
 
   useEffect(() => {
     fetchDashboardData();
@@ -226,7 +226,6 @@ const DashboardContent = ({ stats, user, onRefresh }) => {
 
   return (
     <div className="space-y-6">
-      {}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
         <div className="flex-1">
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
@@ -248,7 +247,6 @@ const DashboardContent = ({ stats, user, onRefresh }) => {
         </button>
       </div>
 
-      {}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6">
         {user?.rol === "admin" && (
           <>
@@ -299,9 +297,7 @@ const DashboardContent = ({ stats, user, onRefresh }) => {
         )}
       </div>
 
-      {}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {}
         <div className="lg:col-span-2">
           <div className="bg-white rounded-lg shadow-md p-5 h-full">
             <div className="flex items-center justify-between mb-4">
@@ -319,7 +315,6 @@ const DashboardContent = ({ stats, user, onRefresh }) => {
           </div>
         </div>
 
-        {}
         <div className="bg-white rounded-lg shadow-md p-5 h-full">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-gray-800">

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { useAuth } from "../context/AuthContext";
+import { useState, useEffect, useCallback } from "react";
+import { useAuth } from "../context/useAuth";
 import {
   getPersonalRequest,
   createPersonalRequest,
@@ -90,12 +90,6 @@ function Personal() {
     "Transporte"
   ];
   useEffect(() => {
-    const timer = setTimeout(() => {
-      cargarPersonal();
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [currentPage, itemsPerPage, filtros]);
-  useEffect(() => {
     cargarStats();
     cargarNuevosIngresos();
   }, []);
@@ -128,7 +122,7 @@ function Personal() {
     }
   };
 
-  const cargarPersonal = async () => {
+  const cargarPersonal = useCallback(async () => {
     try {
       setLoading(true);
       const params = {
@@ -160,7 +154,14 @@ function Personal() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentPage, itemsPerPage, filtros]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      cargarPersonal();
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [cargarPersonal]);
 
   const handlePageChange = (page) => {
     setCurrentPage(page);
@@ -366,7 +367,6 @@ function Personal() {
           user={user}
         />
 
-        {}
         <Pagination
           currentPage={currentPage}
           totalPages={totalPages}
@@ -377,7 +377,6 @@ function Personal() {
         />
       </div>
 
-      {}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white rounded-lg shadow-md p-5">
           <div className="flex items-center justify-between mb-4">

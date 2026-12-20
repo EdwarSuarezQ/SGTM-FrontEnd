@@ -1,6 +1,6 @@
 
 import { NavLink } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import {
   HomeIcon,
   ClipboardDocumentCheckIcon,
@@ -70,7 +70,6 @@ function DesktopSidebar({ isCollapsed }) {
 
           return (
             <div key={section.title} className="mb-6">
-              {}
               {!isCollapsed && (
                 <div className="px-3 mb-2">
                   <h2 className="text-xs uppercase tracking-wide text-gray-400">
@@ -112,7 +111,6 @@ function MobileSidebar({ isOpen, onClose }) {
 
   return (
     <>
-      {}
       {isOpen && (
         <div 
           className="fixed inset-0 bg-gray-600 bg-opacity-75 z-40 lg:hidden"
@@ -120,7 +118,6 @@ function MobileSidebar({ isOpen, onClose }) {
         />
       )}
       
-      {}
       <div className={`lg:hidden ${isOpen ? 'block' : 'hidden'}`}>
         <aside className="fixed inset-y-0 left-0 z-40 w-64 bg-gray-800 text-white transform transition-transform duration-300 ease-in-out mt-16">
           <nav className="px-1 pt-4">

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { useAuth } from "../context/AuthContext";
+import { useState, useEffect, useCallback } from "react";
+import { useAuth } from "../context/useAuth";
 import {
   getEmbarcacionesRequest,
   createEmbarcacionRequest,
@@ -52,12 +52,6 @@ function Embarcaciones() {
   });
   const [proximosArribosGlobal, setProximosArribosGlobal] = useState([]);
   useEffect(() => {
-    const timer = setTimeout(() => {
-      cargarEmbarcaciones();
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [currentPage, itemsPerPage, filtros]);
-  useEffect(() => {
     cargarStats();
     cargarProximosArribos();
   }, []);
@@ -109,7 +103,7 @@ function Embarcaciones() {
     }
   };
 
-  const cargarEmbarcaciones = async () => {
+  const cargarEmbarcaciones = useCallback(async () => {
     try {
       setLoading(true);
       const params = {
@@ -141,7 +135,14 @@ function Embarcaciones() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentPage, itemsPerPage, filtros]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      cargarEmbarcaciones();
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [cargarEmbarcaciones]);
 
   const handlePageChange = (page) => {
     setCurrentPage(page);
@@ -182,11 +183,6 @@ function Embarcaciones() {
       porcentaje: total > 0 ? (estado.cantidad / total) * 100 : 0,
     }));
   };
-  const obtenerProximosArribos = (embarcaciones) => {
-    return embarcaciones
-      .filter((e) => e.estado === "en-transito" || e.estado === "en-ruta")
-      .slice(0, 4);
-  };
 
   const estadisticasEstado = calcularEstadisticasEstado();
   const proximosArribos = proximosArribosGlobal;
@@ -364,7 +360,6 @@ function Embarcaciones() {
           user={user}
         />
 
-        {}
         <Pagination
           currentPage={currentPage}
           totalPages={totalPages}

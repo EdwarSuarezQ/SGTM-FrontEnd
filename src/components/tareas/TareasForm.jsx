@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { getFieldClassName, ErrorMessage } from '../../utils/formValidation.jsx';
+import { useState, useEffect } from 'react';
+import { getFieldClassName } from '../../utils/formValidation';
+import ErrorMessage from '../common/ErrorMessage';
 
 const TareasForm = ({ 
   modalIsOpen, 
@@ -137,7 +138,6 @@ const TareasForm = ({
               ></textarea>
             </div>
             
-            {}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Asignar a</label>
               <select

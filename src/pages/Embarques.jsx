@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { useAuth } from "../context/AuthContext";
+import { useState, useEffect, useCallback } from "react";
+import { useAuth } from "../context/useAuth";
 import {
   getEmbarquesRequest,
   createEmbarqueRequest,
@@ -22,21 +22,6 @@ import EmbarquesFilter from "../components/embarques/EmbarquesFilter";
 import EmbarquesTable from "../components/embarques/EmbarquesTable";
 import EmbarquesForm from "../components/embarques/EmbarquesForm";
 import Pagination from "../components/Pagination";
-const calcularEntregasATiempo = (embarques) => {
-  const entregados = embarques.filter((e) => e.estado === "entregado").length;
-  const total = embarques.length;
-  return total > 0 ? Math.round((entregados / total) * 100) : 0;
-};
-const calcularPesoTotal = (embarques) => {
-  return embarques.reduce((total, e) => total + (e.peso || 0), 0);
-};
-const calcularVariacionPeso = (embarques) => {
-  const pesoTotal = calcularPesoTotal(embarques);
-  const promedioPeso = embarques.length > 0 ? pesoTotal / embarques.length : 0;
-
-  if (promedioPeso === 0) return 0;
-  return Math.round(((pesoTotal - promedioPeso) / promedioPeso) * 100);
-};
 const calcularEmbarquesRetraso = (embarques) => {
   const hoy = new Date();
   return embarques.filter((embarque) => {
@@ -47,20 +32,6 @@ const calcularEmbarquesRetraso = (embarques) => {
     const fechaEstimada = new Date(embarque.fechaEstimada);
     return fechaEstimada < hoy;
   }).length;
-};
-const obtenerProximosEmbarques = (embarques, limite = 4) => {
-  const hoy = new Date();
-  return embarques
-    .filter((embarque) => {
-      if (embarque.estado === "entregado" || embarque.estado === "cancelado")
-        return false;
-      if (!embarque.fechaEstimada) return false;
-
-      const fechaEstimada = new Date(embarque.fechaEstimada);
-      return fechaEstimada >= hoy;
-    })
-    .sort((a, b) => new Date(a.fechaEstimada) - new Date(b.fechaEstimada))
-    .slice(0, limite);
 };
 const BarraProgreso = ({ porcentaje, color }) => (
   <div className="w-full bg-gray-200 rounded-full h-2">
@@ -118,20 +89,17 @@ function Embarques() {
     valorDeclarado: "",
     observaciones: "",
   });
+  const esAdmin = user?.rol === "admin";
   useEffect(() => {
-    const timer = setTimeout(() => {
-      cargarEmbarques();
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [currentPage, itemsPerPage, filtros]);
-  useEffect(() => {
-    cargarEmbarcaciones();
-    cargarRutas();
-    cargarAlmacenes();
-    cargarPersonal();
+    if (esAdmin) {
+      cargarEmbarcaciones();
+      cargarRutas();
+      cargarAlmacenes();
+      cargarPersonal();
+    }
     cargarStats();
     cargarProximosEmbarques();
-  }, []);
+  }, [esAdmin]);
 
   const cargarStats = async () => {
     try {
@@ -162,7 +130,7 @@ function Embarques() {
     }
   };
 
-  const cargarEmbarques = async () => {
+  const cargarEmbarques = useCallback(async () => {
     try {
       setLoading(true);
       const params = {
@@ -193,7 +161,14 @@ function Embarques() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentPage, itemsPerPage, filtros]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      cargarEmbarques();
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [cargarEmbarques]);
 
   const cargarEmbarcaciones = async () => {
     try {
@@ -560,7 +535,6 @@ function Embarques() {
           user={user}
         />
 
-        {}
         <Pagination
           currentPage={currentPage}
           totalPages={totalPages}
@@ -572,7 +546,6 @@ function Embarques() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {}
         <div className="bg-white rounded-lg shadow-md p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-gray-800">
@@ -611,7 +584,6 @@ function Embarques() {
           </div>
         </div>
 
-        {}
         <div className="bg-white rounded-lg shadow-md p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-gray-800">

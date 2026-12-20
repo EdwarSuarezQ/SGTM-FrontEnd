@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from "react";
-import { getFieldClassName, ErrorMessage } from "../../utils/formValidation.jsx";
+import { useState, useEffect } from "react";
+import { getFieldClassName } from "../../utils/formValidation";
+import ErrorMessage from "../common/ErrorMessage";
 import Select from "react-select";
 import { Country } from "country-state-city";
 
@@ -10,7 +11,6 @@ const AlmacenesForm = ({
   handleSubmit,
   formData,
   handleInputChange,
-  formatDateForInput,
 }) => {
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
@@ -122,7 +122,7 @@ const AlmacenesForm = ({
 
   if (!modalIsOpen) return null;
   const customStyles = {
-    control: (provided, state) => ({
+    control: (provided) => ({
       ...provided,
       borderColor: errors.ubicacion && touched.ubicacion ? '#ef4444' : provided.borderColor,
       '&:hover': {

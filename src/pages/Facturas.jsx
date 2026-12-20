@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { useAuth } from "../context/AuthContext";
+import { useState, useEffect, useCallback } from "react";
+import { useAuth } from "../context/useAuth";
 import {
   getFacturasRequest,
   createFacturaRequest,
@@ -64,12 +64,6 @@ function Facturas() {
     { value: "cancelada", label: "Cancelada" },
   ];
   useEffect(() => {
-    const timer = setTimeout(() => {
-      cargarFacturas();
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [currentPage, itemsPerPage, filtros]);
-  useEffect(() => {
     cargarStats();
     cargarProximosVencimientos();
   }, []);
@@ -106,7 +100,7 @@ function Facturas() {
     cargarEmbarques();
   }, []);
 
-  const cargarFacturas = async () => {
+  const cargarFacturas = useCallback(async () => {
     try {
       setLoading(true);
       const params = {
@@ -138,7 +132,14 @@ function Facturas() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentPage, itemsPerPage, filtros]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      cargarFacturas();
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [cargarFacturas]);
 
   const cargarEmbarques = async () => {
     try {
@@ -193,9 +194,6 @@ function Facturas() {
   };
   const obtenerClientesUnicos = () => {
     return [...new Set(facturas.map((f) => f.cliente).filter(Boolean))];
-  };
-  const obtenerProximosVencimientos = () => {
-    return facturas.filter((f) => f.estado === "pendiente").slice(0, 4);
   };
   const statsDisplay = calcularEstadisticas();
   const totalFacturasGlobal = stats.total || 0;
@@ -379,11 +377,9 @@ function Facturas() {
           facturasFiltradas={facturas} 
           handleEdit={handleEdit}
           handleDelete={handleDelete}
-          filtros={filtros}
           user={user}
         />
 
-        {}
         <Pagination
           currentPage={currentPage}
           totalPages={totalPages}
@@ -395,7 +391,6 @@ function Facturas() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {}
         <div className="bg-white rounded-lg shadow-md p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-gray-800">
@@ -444,7 +439,6 @@ function Facturas() {
           </div>
         </div>
 
-        {}
         <div className="bg-white rounded-lg shadow-md p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-gray-800">

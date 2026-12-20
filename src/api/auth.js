@@ -3,10 +3,7 @@ import axios from "./axios";
 export const loginRequest = (credentials) =>
   axios.post("/api/auth/login", credentials);
 
-export const registerRequest = (userData) =>
-  axios.post("/api/auth/register", userData);
-
-export const getMeRequest = () => axios.get("/api/auth/me");
+export const loginDemoRequest = () => axios.post("/api/auth/login-demo");
 
 export const verifyTokenRequest = () => axios.get("/api/auth/verify-token");
 
@@ -17,4 +14,3 @@ export const updateProfileRequest = (data) =>
 
 export const changePasswordRequest = (data) =>
   axios.put("/api/auth/change-password", data);
-

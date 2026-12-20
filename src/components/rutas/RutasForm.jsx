@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from "react";
-import { Country, State, City } from 'country-state-city';
+import { useState, useEffect } from "react";
+import { Country, State } from 'country-state-city';
+import { obtenerCiudades } from '../../utils/ciudades';
 import Select from 'react-select';
-import { getFieldClassName, ErrorMessage } from "../../utils/formValidation.jsx";
+import { getFieldClassName } from "../../utils/formValidation";
+import ErrorMessage from "../common/ErrorMessage";
 
 const RutasForm = ({
   modalIsOpen,
@@ -33,8 +35,7 @@ const RutasForm = ({
       setEstadosOrigen(states);
       
       if (formData.estadoOrigen) {
-        const cities = City.getCitiesOfState(formData.paisOrigen, formData.estadoOrigen);
-        setCiudadesOrigen(cities);
+        obtenerCiudades(formData.paisOrigen, formData.estadoOrigen).then(setCiudadesOrigen);
       }
     } else {
       setEstadosOrigen([]);
@@ -48,8 +49,7 @@ const RutasForm = ({
       setEstadosDestino(states);
       
       if (formData.estadoDestino) {
-        const cities = City.getCitiesOfState(formData.paisDestino, formData.estadoDestino);
-        setCiudadesDestino(cities);
+        obtenerCiudades(formData.paisDestino, formData.estadoDestino).then(setCiudadesDestino);
       }
     } else {
       setEstadosDestino([]);
@@ -148,8 +148,7 @@ const RutasForm = ({
   const handleEstadoOrigenChange = (e) => {
     const estadoCode = e.target.value;
     handleInputChange(e);
-    const cities = City.getCitiesOfState(formData.paisOrigen, estadoCode);
-    setCiudadesOrigen(cities);
+    obtenerCiudades(formData.paisOrigen, estadoCode).then(setCiudadesOrigen);
     handleInputChange({ target: { name: "origen", value: "" } });
     const { name, value } = e.target;
     if (touched[name]) {
@@ -176,8 +175,7 @@ const RutasForm = ({
   const handleEstadoDestinoChange = (e) => {
     const estadoCode = e.target.value;
     handleInputChange(e);
-    const cities = City.getCitiesOfState(formData.paisDestino, estadoCode);
-    setCiudadesDestino(cities);
+    obtenerCiudades(formData.paisDestino, estadoCode).then(setCiudadesDestino);
     handleInputChange({ target: { name: "destino", value: "" } });
     const { name, value } = e.target;
     if (touched[name]) {
@@ -262,7 +260,6 @@ const RutasForm = ({
               </div>
             </div>
 
-            {}
             <div className="border-t pt-3">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
@@ -289,7 +286,7 @@ const RutasForm = ({
                     isClearable
                     className={errors.paisOrigen && touched.paisOrigen ? 'border-red-500' : ''}
                     styles={{
-                      control: (base, state) => ({
+                      control: (base) => ({
                         ...base,
                         borderColor: errors.paisOrigen && touched.paisOrigen ? '#ef4444' : base.borderColor,
                         '&:hover': {
@@ -355,7 +352,6 @@ const RutasForm = ({
               </div>
             </div>
 
-            {}
             <div className="border-t pt-3">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
@@ -445,7 +441,6 @@ const RutasForm = ({
               </div>
             </div>
 
-            {}
             <div className="border-t pt-3">
               <h4 className="text-sm font-semibold text-gray-700 mb-3 flex items-center">
                 <i className="fas fa-info-circle mr-2 text-gray-600"></i>
@@ -496,7 +491,6 @@ const RutasForm = ({
               </div>
             </div>
 
-            {}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">

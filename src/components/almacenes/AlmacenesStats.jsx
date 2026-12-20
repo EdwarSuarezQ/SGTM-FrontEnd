@@ -1,4 +1,3 @@
-import React from "react";
 import { getColorOcupacion } from "../../utils/helpers";
 
 const AlmacenesStats = ({ estadisticas }) => {

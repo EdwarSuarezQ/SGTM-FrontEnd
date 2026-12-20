@@ -28,7 +28,6 @@ const EmbarquesTable = ({
 }) => {
   return (
     <div className="bg-white rounded-lg shadow-sm">
-      {}
       <div className="hidden lg:block overflow-x-auto">
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
@@ -96,7 +95,6 @@ const EmbarquesTable = ({
         </table>
       </div>
 
-      {}
       <div className="lg:hidden">
         {loading ? (
           <div className="p-8 text-center">

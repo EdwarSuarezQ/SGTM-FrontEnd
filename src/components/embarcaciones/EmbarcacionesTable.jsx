@@ -29,7 +29,6 @@ const EmbarcacionesTable = ({
 }) => {
   return (
     <div className="bg-white rounded-lg shadow-sm">
-      {}
       <div className="hidden md:block overflow-x-auto">
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
@@ -89,7 +88,6 @@ const EmbarcacionesTable = ({
         </table>
       </div>
 
-      {}
       <div className="md:hidden">
         {loading ? (
           <div className="p-8 text-center">

@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from "react";
-import { useAuth } from "../context/AuthContext";
+import { useState, useEffect } from "react";
+import Loader from "../components/common/Loader";
 import { getEstadisticasRequest } from "../api/estadisticas";
 import { toast } from "react-hot-toast";
 
 function Estadisticas() {
-  const { user } = useAuth();
   const [estadisticas, setEstadisticas] = useState(null);
   const [loading, setLoading] = useState(true);
   const [periodo, setPeriodo] = useState("mes");
@@ -33,12 +32,6 @@ function Estadisticas() {
     if (total === 0) return 0;
     return Math.round((parcial / total) * 100);
   };
-  const getColorPorcentaje = (porcentaje) => {
-    if (porcentaje >= 80) return "text-green-600";
-    if (porcentaje >= 60) return "text-blue-600";
-    if (porcentaje >= 40) return "text-yellow-600";
-    return "text-red-600";
-  };
   const getColorFondo = (index) => {
     const colores = [
       "border-l-4 border-blue-500",
@@ -48,6 +41,14 @@ function Estadisticas() {
     ];
     return colores[index % colores.length];
   };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center py-16">
+        <Loader size="lg" />
+      </div>
+    );
+  }
 
   if (!estadisticas) {
     return (
@@ -64,7 +65,6 @@ function Estadisticas() {
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-6">
-      {}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">
@@ -86,9 +86,7 @@ function Estadisticas() {
         </div>
       </div>
 
-      {}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        {}
         <div
           className={`bg-white p-6 rounded-lg shadow-md ${getColorFondo(0)}`}
         >
@@ -125,7 +123,6 @@ function Estadisticas() {
           </div>
         </div>
 
-        {}
         <div
           className={`bg-white p-6 rounded-lg shadow-md ${getColorFondo(1)}`}
         >
@@ -164,7 +161,6 @@ function Estadisticas() {
           </div>
         </div>
 
-        {}
         <div
           className={`bg-white p-6 rounded-lg shadow-md ${getColorFondo(2)}`}
         >
@@ -207,7 +203,6 @@ function Estadisticas() {
           </div>
         </div>
 
-        {}
         <div
           className={`bg-white p-6 rounded-lg shadow-md ${getColorFondo(3)}`}
         >
@@ -232,7 +227,6 @@ function Estadisticas() {
         </div>
       </div>
 
-      {}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <div className="bg-white p-6 rounded-lg shadow-md">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">
@@ -319,7 +313,6 @@ function Estadisticas() {
           </div>
         </div>
 
-        {}
         <div className="bg-white p-6 rounded-lg shadow-md">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">
             Resumen General
@@ -377,9 +370,7 @@ function Estadisticas() {
         </div>
       </div>
 
-      {}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {}
         <div className="bg-white p-6 rounded-lg shadow-md">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">
             Distribución de Tareas
@@ -428,7 +419,6 @@ function Estadisticas() {
           </div>
         </div>
 
-        {}
         <div className="bg-white p-6 rounded-lg shadow-md">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">
             Estado de Embarcaciones
@@ -486,7 +476,6 @@ function Estadisticas() {
         </div>
       </div>
 
-      {}
       <div className="mt-8 flex justify-center">
         <button
           onClick={cargarEstadisticas}

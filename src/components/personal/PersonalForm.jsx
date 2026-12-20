@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from "react";
-import { getFieldClassName, ErrorMessage } from "../../utils/formValidation.jsx";
+import { useState, useEffect } from "react";
+import { getFieldClassName } from "../../utils/formValidation";
+import ErrorMessage from "../common/ErrorMessage";
 
 const PersonalForm = ({
   modalIsOpen,
@@ -30,7 +31,7 @@ const PersonalForm = ({
         }
         return null;
       
-      case 'email':
+      case 'email': {
         if (!value || value.trim() === '') {
           return 'Por favor, ingrese el correo electrónico';
         }
@@ -39,7 +40,8 @@ const PersonalForm = ({
           return 'Por favor, ingrese un correo electrónico válido (ejemplo: usuario@dominio.com)';
         }
         return null;
-      
+      }
+
       case 'tipoDocumento':
         if (!value || value === '') {
           return 'Por favor, seleccione el tipo de documento';

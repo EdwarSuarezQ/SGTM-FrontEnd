@@ -2,7 +2,7 @@
 import { Fragment } from 'react';
 import { Menu, Transition } from '@headlessui/react';
 import { Link } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(' ');
@@ -18,7 +18,6 @@ export default function Navbar({ onToggleSidebar, onToggleCollapse }) {
   return (
     <header className="bg-blue-800 text-white shadow-md flex items-center justify-between px-4 py-4 fixed top-0 left-0 right-0 z-50 h-16">
       <div className="flex items-center">
-        {}
         <button 
           onClick={onToggleSidebar}
           className="text-white focus:outline-none lg:hidden"
@@ -26,7 +25,6 @@ export default function Navbar({ onToggleSidebar, onToggleCollapse }) {
           <i className="fas fa-bars w-5 h-5"></i>
         </button>
 
-        {}
         <button 
           onClick={onToggleCollapse}
           className="text-white focus:outline-none hidden lg:block ml-2"
@@ -43,12 +41,10 @@ export default function Navbar({ onToggleSidebar, onToggleCollapse }) {
         </h1>
 
         <div className="flex items-center space-x-4">
-          {}
           <button className="text-white focus:outline-none relative">
             <i className="fas fa-bell w-5 h-5"></i>
           </button>
 
-          {}
           <Menu as="div" className="relative">
             <div>
               <Menu.Button 

@@ -1,13 +1,10 @@
-import React, { useState } from "react";
-import { useAuth } from "../context/AuthContext";
+import { useState } from "react";
 import { exportDataRequest } from "../api/exportar";
 import { toast } from "react-hot-toast";
 import { exportConfig } from "../utils/exportConfig";
 import Loader from "../components/common/Loader";
-import ExcelJS from "exceljs";
 
 function ExportarDatos() {
-  const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [recursoSeleccionado, setRecursoSeleccionado] = useState("tareas");
   const [formato, setFormato] = useState("json");
@@ -133,6 +130,7 @@ function ExportarDatos() {
     }
 
     const config = exportConfig[recurso];
+    const { default: ExcelJS } = await import("exceljs");
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet(getRecursoLabel());
     if (config) {
@@ -168,7 +166,7 @@ function ExportarDatos() {
       fgColor: { argb: "FF4472C4" },
     };
     worksheet.getRow(1).font = { bold: true, color: { argb: "FFFFFFFF" } };
-    worksheet.eachRow((row, rowNumber) => {
+    worksheet.eachRow((row) => {
       row.eachCell((cell) => {
         cell.border = {
           top: { style: "thin" },
@@ -264,10 +262,8 @@ function ExportarDatos() {
         Exporta información del sistema en diferentes formatos
       </p>
 
-      {}
       <div className="bg-white rounded-lg shadow-md p-6 mb-6">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               <i className="fas fa-database mr-2"></i>
@@ -286,7 +282,6 @@ function ExportarDatos() {
             </select>
           </div>
 
-          {}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               <i className="fas fa-file-export mr-2"></i>
@@ -306,7 +301,6 @@ function ExportarDatos() {
           </div>
         </div>
 
-        {}
         <div className="mt-6 p-4 bg-gray-50 rounded-lg">
           <div className="flex items-center">
             <div className={`p-3 bg-${recursoInfo.color}-100 rounded-lg mr-4`}>
@@ -326,7 +320,6 @@ function ExportarDatos() {
           </div>
         </div>
 
-        {}
         <div className="mt-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold text-gray-800">
@@ -381,7 +374,6 @@ function ExportarDatos() {
           </div>
         </div>
 
-        {}
         <div className="mt-8 flex justify-center">
           <button
             onClick={handleExportar}
@@ -407,7 +399,6 @@ function ExportarDatos() {
         </div>
       </div>
 
-      {}
       <div className="bg-white rounded-lg shadow-md p-6">
         <h3 className="text-lg font-semibold text-gray-800 mb-4">
           Recursos Disponibles para Exportar

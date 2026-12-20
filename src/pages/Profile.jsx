@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { useAuth } from "../context/AuthContext";
+import { useState } from "react";
+import { useAuth } from "../context/useAuth";
 import { updateProfileRequest, changePasswordRequest } from "../api/auth";
 import { toast } from "react-hot-toast";
 import { User, Mail, Lock, Save } from "lucide-react";
@@ -101,7 +101,6 @@ function Profile() {
       </p>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {}
         <div className="bg-white rounded-lg shadow-md p-6">
           <div className="flex items-center mb-6">
             <div className="p-3 bg-blue-100 rounded-lg mr-4">
@@ -168,7 +167,6 @@ function Profile() {
             </div>
           </form>
 
-          {}
           <div className="mt-6 pt-6 border-t border-gray-200">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-gray-700">Rol:</span>
@@ -189,7 +187,6 @@ function Profile() {
           </div>
         </div>
 
-        {}
         <div className="bg-white rounded-lg shadow-md p-6">
           <div className="flex items-center mb-6">
             <div className="p-3 bg-green-100 rounded-lg mr-4">
@@ -277,7 +274,6 @@ function Profile() {
             </div>
           </form>
 
-          {}
           <div className="mt-6 pt-6 border-t border-gray-200">
             <h3 className="text-sm font-medium text-gray-700 mb-2">
               Consejos de Seguridad

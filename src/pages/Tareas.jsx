@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { useAuth } from "../context/AuthContext";
+import { useState, useEffect, useCallback } from "react";
+import { useAuth } from "../context/useAuth";
 import {
   getTareasRequest,
   createTareaRequest,
@@ -49,17 +49,12 @@ function Tareas() {
     asignadoEmail: "",
     departamento: "",
   });
+  const esAdmin = user?.rol === "admin";
   useEffect(() => {
-    const timer = setTimeout(() => {
-      cargarTareas();
-    }, 300); 
-    return () => clearTimeout(timer);
-  }, [currentPage, itemsPerPage, filtroEstado, filtroPrioridad, busqueda]);
-  useEffect(() => {
-    cargarPersonal();
+    if (esAdmin) cargarPersonal();
     cargarStats();
     cargarProximasTareas();
-  }, []);
+  }, [esAdmin]);
 
   const cargarStats = async () => {
     try {
@@ -90,7 +85,7 @@ function Tareas() {
     }
   };
 
-  const cargarTareas = async () => {
+  const cargarTareas = useCallback(async () => {
     try {
       setLoading(true);
       const params = {
@@ -122,7 +117,14 @@ function Tareas() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentPage, itemsPerPage, filtroEstado, filtroPrioridad, busqueda]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      cargarTareas();
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [cargarTareas]);
 
   const cargarPersonal = async () => {
     try {
@@ -325,7 +327,6 @@ function Tareas() {
         )}
       </div>
 
-      {}
       <TareasStats
         tareasPendientes={tareasPendientes}
         eficiencia={eficiencia}
@@ -335,7 +336,6 @@ function Tareas() {
         porcentajeAltaPrioridad={porcentajeAltaPrioridad}
       />
 
-      {}
       <div className="bg-white rounded-lg shadow-md mb-6">
         <TareasFilter
           busqueda={busqueda}
@@ -354,7 +354,6 @@ function Tareas() {
           user={user}
         />
 
-        {}
         <Pagination
           currentPage={currentPage}
           totalPages={totalPages}
@@ -365,9 +364,7 @@ function Tareas() {
         />
       </div>
 
-      {}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {}
         <div className="bg-white rounded-lg shadow-md p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-gray-800">
@@ -409,7 +406,6 @@ function Tareas() {
           </div>
         </div>
 
-        {}
         <div className="bg-white rounded-lg shadow-md p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-gray-800">
@@ -460,7 +456,6 @@ function Tareas() {
         </div>
       </div>
 
-      {}
       <TareasForm
         modalIsOpen={modalIsOpen}
         setModalIsOpen={setModalIsOpen}

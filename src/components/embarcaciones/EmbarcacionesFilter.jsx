@@ -1,4 +1,3 @@
-import React from "react";
 
 const EmbarcacionesFilter = ({ filtros, handleFiltroChange }) => {
   return (
@@ -19,10 +18,10 @@ const EmbarcacionesFilter = ({ filtros, handleFiltroChange }) => {
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <div>
+        <div className="grid grid-cols-2 md:flex md:items-center gap-3">
+          <div className="min-w-0">
             <select
-              className="border border-gray-300 rounded-md px-3 py-2 bg-white"
+              className="w-full md:w-auto border border-gray-300 rounded-md px-3 py-2 bg-white"
               name="estado"
               value={filtros.estado}
               onChange={handleFiltroChange}
@@ -34,9 +33,9 @@ const EmbarcacionesFilter = ({ filtros, handleFiltroChange }) => {
               <option value="pendiente">Pendiente</option>
             </select>
           </div>
-          <div>
+          <div className="min-w-0">
             <select
-              className="border border-gray-300 rounded-md px-3 py-2 bg-white"
+              className="w-full md:w-auto border border-gray-300 rounded-md px-3 py-2 bg-white"
               name="tipo"
               value={filtros.tipo}
               onChange={handleFiltroChange}

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { useAuth } from "../context/AuthContext";
+import { useState, useEffect, useCallback } from "react";
+import { useAuth } from "../context/useAuth";
 import {
   getAlmacenesRequest,
   createAlmacenRequest,
@@ -14,79 +14,6 @@ import AlmacenesFilter from "../components/almacenes/AlmacenesFilter";
 import AlmacenesTable from "../components/almacenes/AlmacenesTable";
 import AlmacenesForm from "../components/almacenes/AlmacenesForm";
 import Pagination from "../components/Pagination";
-const calcularEstadisticas = (almacenes) => {
-  const operativos = almacenes.filter((a) => a.estado === "operativo").length;
-  const enMantenimiento = almacenes.filter(
-    (a) => a.estado === "mantenimiento"
-  ).length;
-  const inoperativos = almacenes.filter(
-    (a) => a.estado === "inoperativo"
-  ).length;
-  const total = almacenes.length;
-
-  const capacidadTotal = almacenes.reduce(
-    (sum, almacen) => sum + (almacen.capacidad || 0),
-    0
-  );
-  const ocupacionPromedio =
-    total > 0
-      ? almacenes.reduce((sum, almacen) => sum + (almacen.ocupacion || 0), 0) /
-        total
-      : 0;
-  const variacionTotal = total > 0 ? Math.round(Math.random() * 20 - 10) : 0;
-  const variacionOperativos =
-    operativos > 0 ? Math.round(Math.random() * 20 - 10) : 0;
-  const variacionCapacidad =
-    capacidadTotal > 0 ? Math.round(Math.random() * 15 - 5) : 0;
-
-  return {
-    operativos,
-    enMantenimiento,
-    inoperativos,
-    total,
-    capacidadTotal: capacidadTotal.toLocaleString(),
-    ocupacionPromedio: Math.round(ocupacionPromedio),
-    variacionTotal,
-    variacionOperativos,
-    variacionCapacidad,
-  };
-};
-const calcularEstadisticasEstado = (almacenes) => {
-  const estados = {
-    operativo: {
-      nombre: "Operativos",
-      color: "green",
-      cantidad: almacenes.filter((a) => a.estado === "operativo").length,
-    },
-    mantenimiento: {
-      nombre: "En Mantenimiento",
-      color: "yellow",
-      cantidad: almacenes.filter((a) => a.estado === "mantenimiento").length,
-    },
-    inoperativo: {
-      nombre: "Inoperativos",
-      color: "red",
-      cantidad: almacenes.filter((a) => a.estado === "inoperativo").length,
-    },
-  };
-
-  const total = almacenes.length;
-
-  return Object.values(estados).map((estado) => ({
-    ...estado,
-    porcentaje: total > 0 ? (estado.cantidad / total) * 100 : 0,
-  }));
-};
-const obtenerProximosMantenimientos = (almacenes) => {
-  return almacenes
-    .filter((a) => a.proximoMantenimiento && a.estado !== "inoperativo")
-    .sort(
-      (a, b) =>
-        new Date(a.proximoMantenimiento.split("/").reverse().join("-")) -
-        new Date(b.proximoMantenimiento.split("/").reverse().join("-"))
-    )
-    .slice(0, 4);
-};
 
 function Almacenes() {
   const { user } = useAuth();
@@ -123,12 +50,6 @@ function Almacenes() {
     variacionCapacidad: 0,
   });
   const [proximosMantenimientosGlobal, setProximosMantenimientosGlobal] = useState([]);
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      cargarAlmacenes();
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [currentPage, itemsPerPage, filtros]);
   useEffect(() => {
     cargarStats();
     cargarProximosMantenimientos();
@@ -174,7 +95,7 @@ function Almacenes() {
     }
   };
 
-  const cargarAlmacenes = async () => {
+  const cargarAlmacenes = useCallback(async () => {
     try {
       setLoading(true);
       const params = {
@@ -205,7 +126,14 @@ function Almacenes() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentPage, itemsPerPage, filtros]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      cargarAlmacenes();
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [cargarAlmacenes]);
 
   const handlePageChange = (page) => {
     setCurrentPage(page);
@@ -255,15 +183,6 @@ function Almacenes() {
     }));
     setCurrentPage(1);
   };
-  const formatDateForInput = (dateString) => {
-    if (!dateString) return "";
-    try {
-      const [day, month, year] = dateString.split("/");
-      return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
-    } catch (error) {
-      return "";
-    }
-  };
 
   const validateForm = () => {
     const requiredFields = ["nombre", "ubicacion", "capacidad"];
@@ -430,7 +349,6 @@ function Almacenes() {
           user={user}
         />
 
-        {}
         <Pagination
           currentPage={currentPage}
           totalPages={totalPages}
@@ -441,7 +359,6 @@ function Almacenes() {
         />
       </div>
 
-      {}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white rounded-lg shadow-md p-5">
           <div className="flex items-center justify-between mb-4">
@@ -533,7 +450,6 @@ function Almacenes() {
         handleSubmit={handleSubmit}
         formData={formData}
         handleInputChange={handleInputChange}
-        formatDateForInput={formatDateForInput}
       />
     </div>
   );

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { useAuth } from "../context/AuthContext";
+import { useState, useEffect, useCallback } from "react";
+import { useAuth } from "../context/useAuth";
 import {
   getRutasRequest,
   createRutaRequest,
@@ -88,12 +88,6 @@ function Rutas() {
     "China",
   ];
   useEffect(() => {
-    const timer = setTimeout(() => {
-      cargarRutas();
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [currentPage, itemsPerPage, filtros]);
-  useEffect(() => {
     cargarStats();
     cargarProximasSalidas();
   }, []);
@@ -127,7 +121,7 @@ function Rutas() {
     }
   };
 
-  const cargarRutas = async () => {
+  const cargarRutas = useCallback(async () => {
     try {
       setLoading(true);
       const params = {
@@ -159,7 +153,14 @@ function Rutas() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentPage, itemsPerPage, filtros]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      cargarRutas();
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [cargarRutas]);
 
   const handlePageChange = (page) => {
     setCurrentPage(page);
@@ -180,7 +181,6 @@ function Rutas() {
       regional: stats.regionales || 0,
       costera: stats.costeras || 0,
     };
-    const promedioViajes = rutasTotales > 0 ? totalViajes / rutasTotales : 0;
     const variacionViajes = 0; 
 
     return {
@@ -356,7 +356,6 @@ function Rutas() {
           user={user}
         />
 
-        {}
         <Pagination
           currentPage={currentPage}
           totalPages={totalPages}
@@ -368,7 +367,6 @@ function Rutas() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {}
         <div className="bg-white rounded-lg shadow-md p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-gray-800">
@@ -418,7 +416,6 @@ function Rutas() {
           </div>
         </div>
 
-        {}
         <div className="bg-white rounded-lg shadow-md p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-gray-800">

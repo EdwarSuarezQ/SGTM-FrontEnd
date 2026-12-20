@@ -9,7 +9,6 @@ import {
 const RutasTable = ({ loading, rutasFiltradas, handleEdit, handleDelete, user }) => {
   return (
     <div className="bg-white rounded-lg shadow-sm">
-      {}
       <div className="hidden lg:block overflow-x-auto">
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
@@ -81,7 +80,6 @@ const RutasTable = ({ loading, rutasFiltradas, handleEdit, handleDelete, user })
         </table>
       </div>
 
-      {}
       <div className="lg:hidden">
         {loading ? (
           <div className="p-8 text-center">

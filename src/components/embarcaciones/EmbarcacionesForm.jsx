@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from "react";
-import { getFieldClassName, ErrorMessage } from "../../utils/formValidation.jsx";
+import { useState, useEffect } from "react";
+import { getFieldClassName } from "../../utils/formValidation";
+import ErrorMessage from "../common/ErrorMessage";
 
 const EmbarcacionesForm = ({
   modalIsOpen,
