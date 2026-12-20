@@ -1,27 +1,21 @@
 import { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import {
   getEmbarquesRequest,
-  createEmbarqueRequest,
-  updateEmbarqueRequest,
   deleteEmbarqueRequest,
   getEmbarquesStatsRequest,
 } from "../api/embarques";
-import { getEmbarcacionesRequest } from "../api/embarcaciones";
-import { getRutasRequest } from "../api/rutas";
-import { getAlmacenesRequest } from "../api/almacenes";
-import { getPersonalRequest } from "../api/personal";
 import { toast } from "react-hot-toast";
 import {
   formatDate,
   getColorEstadoEmbarque,
   getTextoEstadoEmbarque,
-} from "../utils/helpers";
+} from "../utils/helpers";
 import EmbarquesStats from "../components/embarques/EmbarquesStats";
 import EmbarquesFilter from "../components/embarques/EmbarquesFilter";
 import EmbarquesTable from "../components/embarques/EmbarquesTable";
-import EmbarquesForm from "../components/embarques/EmbarquesForm";
-import Pagination from "../components/Pagination";
+import Pagination from "../components/Pagination";
 const calcularEmbarquesRetraso = (embarques) => {
   const hoy = new Date();
   return embarques.filter((embarque) => {
@@ -32,7 +26,7 @@ const calcularEmbarquesRetraso = (embarques) => {
     const fechaEstimada = new Date(embarque.fechaEstimada);
     return fechaEstimada < hoy;
   }).length;
-};
+};
 const BarraProgreso = ({ porcentaje, color }) => (
   <div className="w-full bg-gray-200 rounded-full h-2">
     <div
@@ -43,15 +37,10 @@ const BarraProgreso = ({ porcentaje, color }) => (
 );
 
 function Embarques() {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [embarques, setEmbarques] = useState([]);
-  const [embarcaciones, setEmbarcaciones] = useState([]);
-  const [rutas, setRutas] = useState([]);
-  const [almacenes, setAlmacenes] = useState([]);
-  const [personal, setPersonal] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [modalIsOpen, setModalIsOpen] = useState(false);
-  const [currentEmbarque, setCurrentEmbarque] = useState(null);
   const [filtros, setFiltros] = useState({
     estado: "",
     search: "",
@@ -71,35 +60,10 @@ function Embarques() {
   });
   const [proximosEmbarquesGlobal, setProximosEmbarquesGlobal] = useState([]);
 
-  const [formData, setFormData] = useState({
-    numeroGuia: "",
-    cliente: "",
-    embarcacionId: "",
-    rutaId: "",
-    almacenId: "",
-    supervisorId: "",
-    origen: "",
-    destino: "",
-    fechaSalida: "",
-    fechaEstimada: "",
-    tipoCarga: "seco",
-    estado: "pendiente",
-    peso: "",
-    volumen: "",
-    valorDeclarado: "",
-    observaciones: "",
-  });
-  const esAdmin = user?.rol === "admin";
   useEffect(() => {
-    if (esAdmin) {
-      cargarEmbarcaciones();
-      cargarRutas();
-      cargarAlmacenes();
-      cargarPersonal();
-    }
     cargarStats();
     cargarProximosEmbarques();
-  }, [esAdmin]);
+  }, []);
 
   const cargarStats = async () => {
     try {
@@ -113,7 +77,7 @@ function Embarques() {
   };
 
   const cargarProximosEmbarques = async () => {
-    try {
+    try {
       const params = {
         page: 1,
         limit: 4,
@@ -170,56 +134,6 @@ function Embarques() {
     return () => clearTimeout(timer);
   }, [cargarEmbarques]);
 
-  const cargarEmbarcaciones = async () => {
-    try {
-      const res = await getEmbarcacionesRequest();
-      if (res.data?.success && Array.isArray(res.data.data?.items)) {
-        setEmbarcaciones(res.data.data.items);
-      }
-    } catch (error) {
-      console.error("Error al cargar embarcaciones:", error);
-    }
-  };
-
-  const cargarRutas = async () => {
-    try {
-      const res = await getRutasRequest();
-      if (res.data?.success && Array.isArray(res.data.data?.items)) {
-        setRutas(res.data.data.items);
-      }
-    } catch (error) {
-      console.error("Error al cargar rutas:", error);
-    }
-  };
-
-  const cargarAlmacenes = async () => {
-    try {
-      const res = await getAlmacenesRequest();
-      if (res.data?.success && Array.isArray(res.data.data?.items)) {
-        const almacenesOperativos = res.data.data.items.filter(
-          (almacen) => almacen.estado === "operativo"
-        );
-        setAlmacenes(almacenesOperativos);
-      }
-    } catch (error) {
-      console.error("Error al cargar almacenes:", error);
-    }
-  };
-
-  const cargarPersonal = async () => {
-    try {
-      const res = await getPersonalRequest({ limit: 100 });
-      if (res.data?.success && Array.isArray(res.data.data?.items)) {
-        const personalActivo = res.data.data.items.filter(
-          (p) => p.estado === "activo"
-        );
-        setPersonal(personalActivo);
-      }
-    } catch (error) {
-      console.error("Error al cargar personal:", error);
-    }
-  };
-
   const handlePageChange = (page) => {
     setCurrentPage(page);
   };
@@ -227,7 +141,7 @@ function Embarques() {
   const handleItemsPerPageChange = (limit) => {
     setItemsPerPage(limit);
     setCurrentPage(1);
-  };
+  };
   const embarquesActivos = (stats.enTransito || 0) + (stats.enAduana || 0) + (stats.pendientes || 0);
 
   const entregasATiempo = stats.total > 0 ? Math.round((stats.entregados / stats.total) * 100) : 0;
@@ -236,13 +150,13 @@ function Embarques() {
   const porcentajeActivos =
     totalEmbarquesGlobal > 0
       ? Math.round((embarquesActivos / totalEmbarquesGlobal) * 100)
-      : 0;
+      : 0;
   const variacionPeso = stats.avgPeso > 0 
     ? Math.round(((stats.totalPeso - stats.avgPeso) / stats.avgPeso) * 100) 
-    : 0;
+    : 0;
   const embarquesRetraso = calcularEmbarquesRetraso(embarques); 
   
-  const proximosEmbarques = proximosEmbarquesGlobal;
+  const proximosEmbarques = proximosEmbarquesGlobal;
   const estadisticasPorEstado = [
     {
       nombre: "En tránsito",
@@ -266,26 +180,6 @@ function Embarques() {
     },
   ];
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  const handleRutaChange = (e) => {
-    const rutaId = e.target.value;
-    const rutaSeleccionada = rutas.find((r) => r._id === rutaId);
-
-    setFormData((prev) => ({
-      ...prev,
-      rutaId: rutaId,
-      origen: rutaSeleccionada ? rutaSeleccionada.origen : "",
-      destino: rutaSeleccionada ? rutaSeleccionada.destino : "",
-    }));
-  };
-
   const handleFiltroChange = (e) => {
     const { name, value } = e.target;
     setFiltros((prev) => ({
@@ -295,171 +189,11 @@ function Embarques() {
     setCurrentPage(1); 
   };
 
-  const validateForm = () => {
-    const requiredFields = [
-      "numeroGuia",
-      "cliente",
-      "origen",
-      "destino",
-      "fechaSalida",
-    ];
-    const missingFields = requiredFields.filter((field) => !formData[field]);
-
-    if (missingFields.length > 0) {
-      toast.error(
-        `Los siguientes campos son obligatorios: ${missingFields.join(", ")}`
-      );
-      return false;
-    }
-    if (
-      formData.fechaSalida &&
-      isNaN(new Date(formData.fechaSalida).getTime())
-    ) {
-      toast.error("La fecha de salida no es válida");
-      return false;
-    }
-
-    if (
-      formData.fechaEstimada &&
-      isNaN(new Date(formData.fechaEstimada).getTime())
-    ) {
-      toast.error("La fecha estimada no es válida");
-      return false;
-    }
-    if (formData.fechaSalida && formData.fechaEstimada) {
-      const fechaSalida = new Date(formData.fechaSalida);
-      const fechaEstimada = new Date(formData.fechaEstimada);
-
-      if (fechaEstimada < fechaSalida) {
-        toast.error(
-          "La fecha estimada debe ser posterior a la fecha de salida"
-        );
-        return false;
-      }
-    }
-
-    return true;
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    if (!validateForm()) {
-      return;
-    }
-
-    try {
-      const estadoParaBackend =
-        formData.estado === "completado" ? "entregado" : formData.estado;
-      const embarqueData = {
-        numeroGuia: formData.numeroGuia?.trim(),
-        cliente: formData.cliente?.trim(),
-        embarcacionId: formData.embarcacionId || undefined,
-        rutaId: formData.rutaId || undefined,
-        almacenId: formData.almacenId || undefined,
-        origen: formData.origen?.trim(),
-        destino: formData.destino?.trim(),
-        tipoCarga: formData.tipoCarga,
-        estado: estadoParaBackend || "pendiente",
-        fechaSalida: new Date(formData.fechaSalida).toISOString(),
-        fechaEstimada: formData.fechaEstimada
-          ? new Date(formData.fechaEstimada).toISOString()
-          : undefined,
-        peso: formData.peso ? Number(formData.peso) : undefined,
-        volumen: formData.volumen ? Number(formData.volumen) : undefined,
-        valorDeclarado: formData.valorDeclarado
-          ? Number(formData.valorDeclarado)
-          : undefined,
-        observaciones: formData.observaciones?.trim() || undefined,
-      };
-      Object.keys(embarqueData).forEach((key) => {
-        if (embarqueData[key] === undefined || embarqueData[key] === "") {
-          delete embarqueData[key];
-        }
-      });
-
-      if (currentEmbarque) {
-        await updateEmbarqueRequest(currentEmbarque._id, embarqueData);
-        toast.success("Embarque actualizado correctamente");
-      } else {
-        await createEmbarqueRequest(embarqueData);
-        toast.success("Embarque creado correctamente");
-      }
-
-      setModalIsOpen(false);
-      setModalIsOpen(false);
-      await Promise.all([
-        cargarEmbarques(),
-        cargarStats(),
-        cargarProximosEmbarques()
-      ]);
-      
-      resetForm();
-    } catch (error) {
-      console.error("Error completo:", error);
-
-      if (error.response?.data?.errors) {
-        const validationErrors = error.response.data.errors;
-        const errorMessages = Object.entries(validationErrors).map(
-          ([field, message]) => `${field}: ${message}`
-        );
-
-        errorMessages.forEach((msg) => {
-          toast.error(msg, { duration: 5000 });
-        });
-      } else if (error.response?.data?.error?.includes("duplicate")) {
-        toast.error("El número de guía ya existe. Use un número diferente.");
-      } else if (error.response?.data?.message) {
-        toast.error(error.response.data.message);
-      } else {
-        toast.error("Error al guardar el embarque");
-      }
-    }
-  };
-
-  const handleEdit = (embarque) => {
-    setCurrentEmbarque(embarque);
-    const formatDateForInput = (date) => {
-      if (!date) return "";
-      try {
-        if (typeof date === "string") {
-          return date.split("T")[0];
-        }
-        if (date instanceof Date) {
-          return date.toISOString().split("T")[0];
-        }
-        return "";
-      } catch (error) {
-        console.error("Error formateando fecha:", error);
-        return "";
-      }
-    };
-
-    setFormData({
-      numeroGuia: embarque.numeroGuia || "",
-      cliente: embarque.cliente || "",
-      embarcacionId: embarque.embarcacionId?._id || embarque.embarcacionId || "",
-      rutaId: embarque.rutaId?._id || embarque.rutaId || "",
-      almacenId: embarque.almacenId?._id || embarque.almacenId || "",
-      origen: embarque.origen || "",
-      destino: embarque.destino || "",
-      fechaSalida: formatDateForInput(embarque.fechaSalida),
-      fechaEstimada: formatDateForInput(embarque.fechaEstimada),
-      tipoCarga: embarque.tipoCarga || "seco",
-      estado: embarque.estado || "pendiente",
-      peso: embarque.peso || "",
-      volumen: embarque.volumen || "",
-      valorDeclarado: embarque.valorDeclarado || "",
-      observaciones: embarque.observaciones || "",
-    });
-    setModalIsOpen(true);
-  };
-
   const handleDelete = async (id) => {
     if (window.confirm("¿Estás seguro de eliminar este embarque?")) {
       try {
         await deleteEmbarqueRequest(id);
-        toast.success("Embarque eliminado correctamente");
+        toast.success("Embarque eliminado correctamente");
         await Promise.all([
           cargarEmbarques(),
           cargarStats(),
@@ -472,32 +206,6 @@ function Embarques() {
     }
   };
 
-  const resetForm = () => {
-    setFormData({
-      numeroGuia: "",
-      cliente: "",
-      embarcacionId: "",
-      rutaId: "",
-      almacenId: "",
-      origen: "",
-      destino: "",
-      fechaSalida: "",
-      fechaEstimada: "",
-      tipoCarga: "seco",
-      estado: "pendiente",
-      peso: "",
-      volumen: "",
-      valorDeclarado: "",
-      observaciones: "",
-    });
-    setCurrentEmbarque(null);
-  };
-
-  const abrirModalCrear = () => {
-    resetForm();
-    setModalIsOpen(true);
-  };
-
   return (
     <div className="max-w-7xl mx-auto px-6 py-6">
       <h1 className="text-2xl font-bold mb-6">Gestión de Embarques</h1>
@@ -505,7 +213,7 @@ function Embarques() {
       <div className="mb-6 flex justify-end">
         {user && user.rol === "admin" && (
           <button
-            onClick={abrirModalCrear}
+            onClick={() => navigate("/embarques/nuevo")}
             className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 flex items-center"
           >
             <i className="fas fa-plus mr-2"></i> Nuevo Embarque
@@ -530,7 +238,7 @@ function Embarques() {
         <EmbarquesTable
           loading={loading}
           embarquesFiltrados={embarques} 
-          handleEdit={handleEdit}
+          handleEdit={(registro) => navigate(`/embarques/${registro._id}/editar`)}
           handleDelete={handleDelete}
           user={user}
         />
@@ -629,20 +337,6 @@ function Embarques() {
           </div>
         </div>
       </div>
-
-      <EmbarquesForm
-        modalIsOpen={modalIsOpen}
-        setModalIsOpen={setModalIsOpen}
-        currentEmbarque={currentEmbarque}
-        handleSubmit={handleSubmit}
-        formData={formData}
-        handleInputChange={handleInputChange}
-        handleRutaChange={handleRutaChange}
-        embarcaciones={embarcaciones}
-        rutas={rutas}
-        almacenes={almacenes}
-        personal={personal}
-      />
     </div>
   );
 }

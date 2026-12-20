@@ -1,23 +1,18 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { getFieldClassName } from "../../utils/formValidation";
 import ErrorMessage from "../common/ErrorMessage";
+import PaginaFormulario from "../common/PaginaFormulario";
 
 const EmbarcacionesForm = ({
-  modalIsOpen,
-  setModalIsOpen,
-  currentEmbarcacion,
-  handleSubmit,
+  esEdicion,
+  onGuardar,
+  guardando,
+  cargando,
   formData,
   handleInputChange,
 }) => {
   const [errors, setErrors] = useState({});
-  const [touched, setTouched] = useState({});
-  useEffect(() => {
-    if (!modalIsOpen) {
-      setErrors({});
-      setTouched({});
-    }
-  }, [modalIsOpen, currentEmbarcacion]);
+  const [touched, setTouched] = useState({});
   const validateField = (name, value) => {
     switch (name) {
       case 'nombre':
@@ -28,7 +23,7 @@ const EmbarcacionesForm = ({
           return 'El nombre debe contener al menos 3 caracteres';
         }
         return null;
-      
+
       case 'imo':
         if (!value || value.trim() === '') {
           return 'Por favor, ingrese el número IMO';
@@ -37,207 +32,180 @@ const EmbarcacionesForm = ({
           return 'El número IMO debe contener al menos 7 caracteres';
         }
         return null;
-      
+
       case 'fecha':
         if (!value) {
           return 'Por favor, seleccione la fecha de arribo (ETA)';
         }
         return null;
-      
+
       case 'capacidad':
         if (!value || value.trim() === '') {
           return 'Por favor, ingrese la capacidad de la embarcación';
         }
         return null;
-      
+
       case 'tipo':
         if (!value) {
           return 'Por favor, seleccione el tipo de embarcación';
         }
         return null;
-      
+
       case 'estado':
         if (!value) {
           return 'Por favor, seleccione el estado de la embarcación';
         }
         return null;
-      
+
       default:
         return null;
     }
-  };
+  };
   const handleBlur = (e) => {
     const { name, value } = e.target;
     setTouched(prev => ({ ...prev, [name]: true }));
     const error = validateField(name, value);
     setErrors(prev => ({ ...prev, [name]: error }));
-  };
+  };
   const handleInputChangeWithValidation = (e) => {
     handleInputChange(e);
-    const { name, value } = e.target;
+    const { name, value } = e.target;
     if (touched[name]) {
       const error = validateField(name, value);
       setErrors(prev => ({ ...prev, [name]: error }));
     }
-  };
+  };
   const handleFormSubmit = (e) => {
-    e.preventDefault();
+    e.preventDefault();
     const newErrors = {};
     const fieldsToValidate = ['nombre', 'imo', 'fecha', 'capacidad', 'tipo', 'estado'];
-    
+
     fieldsToValidate.forEach(field => {
       const error = validateField(field, formData[field]);
       if (error) {
         newErrors[field] = error;
       }
-    });
+    });
     const allTouched = {};
     fieldsToValidate.forEach(field => {
       allTouched[field] = true;
     });
-    setTouched(allTouched);
+    setTouched(allTouched);
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
-    }
-    handleSubmit(e);
+    }
+    onGuardar();
   };
 
-  if (!modalIsOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-      <div className="bg-white rounded-lg shadow-lg w-full max-w-2xl max-h-[90vh] flex flex-col">
-        <div className="flex justify-between items-center bg-blue-600 text-white px-4 py-2 rounded-t-lg">
-          <h3 className="text-base font-semibold">
-            {currentEmbarcacion ? "Editar Embarcación" : "Nueva Embarcación"}
-          </h3>
-          <button
-            className="text-white hover:text-gray-200 text-xl"
-            onClick={() => setModalIsOpen(false)}
+    <PaginaFormulario
+      titulo={esEdicion ? "Editar embarcación" : "Nueva embarcación"}
+      descripcion="Datos de identificación, tipo y capacidad de la embarcación."
+      volverA="/embarcaciones"
+      volverTexto="Volver a Embarcaciones"
+      onSubmit={handleFormSubmit}
+      guardando={guardando}
+      cargando={cargando}
+    >
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+          Nombre *
+        </label>
+        <input
+          type="text"
+          name="nombre"
+          value={formData.nombre}
+          onChange={handleInputChangeWithValidation}
+          onBlur={handleBlur}
+          className={getFieldClassName('nombre', errors, touched, 'w-full px-3 py-2 border rounded-md')}
+        />
+        <ErrorMessage error={errors.nombre} touched={touched.nombre} />
+      </div>
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+          Número IMO *
+        </label>
+        <input
+          type="text"
+          name="imo"
+          value={formData.imo}
+          onChange={handleInputChangeWithValidation}
+          onBlur={handleBlur}
+          className={getFieldClassName('imo', errors, touched, 'w-full px-3 py-2 border rounded-md')}
+        />
+        <ErrorMessage error={errors.imo} touched={touched.imo} />
+      </div>
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+          Fecha de Arribo (ETA) *
+        </label>
+        <input
+          type="date"
+          name="fecha"
+          value={formData.fecha ? new Date(formData.fecha).toISOString().split('T')[0] : ''}
+          onChange={handleInputChangeWithValidation}
+          onBlur={handleBlur}
+          className={getFieldClassName('fecha', errors, touched, 'w-full px-3 py-2 border rounded-md')}
+        />
+        <ErrorMessage error={errors.fecha} touched={touched.fecha} />
+      </div>
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+          Capacidad *
+        </label>
+        <input
+          type="text"
+          name="capacidad"
+          value={formData.capacidad}
+          onChange={handleInputChangeWithValidation}
+          onBlur={handleBlur}
+          className={getFieldClassName('capacidad', errors, touched, 'w-full px-3 py-2 border rounded-md')}
+          placeholder="Ej. 5000 TEU"
+        />
+        <ErrorMessage error={errors.capacidad} touched={touched.capacidad} />
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Tipo *
+          </label>
+          <select
+            name="tipo"
+            value={formData.tipo}
+            onChange={handleInputChangeWithValidation}
+            onBlur={handleBlur}
+            className={getFieldClassName('tipo', errors, touched, 'w-full px-3 py-2 border rounded-md')}
           >
-            &times;
-          </button>
+            <option value="">Seleccionar tipo...</option>
+            <option value="contenedor">Portacontenedores</option>
+            <option value="granel">Granelero</option>
+            <option value="general">Carga general</option>
+            <option value="cisterna">Tanquero</option>
+          </select>
+          <ErrorMessage error={errors.tipo} touched={touched.tipo} />
         </div>
-
-        <div className="p-4 space-y-3 text-sm overflow-y-auto flex-1">
-          <form onSubmit={handleFormSubmit} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Nombre *
-              </label>
-              <input
-                type="text"
-                name="nombre"
-                value={formData.nombre}
-                onChange={handleInputChangeWithValidation}
-                onBlur={handleBlur}
-                className={getFieldClassName('nombre', errors, touched, 'w-full px-3 py-2 border rounded-md')}
-              />
-              <ErrorMessage error={errors.nombre} touched={touched.nombre} />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Número IMO *
-              </label>
-              <input
-                type="text"
-                name="imo"
-                value={formData.imo}
-                onChange={handleInputChangeWithValidation}
-                onBlur={handleBlur}
-                className={getFieldClassName('imo', errors, touched, 'w-full px-3 py-2 border rounded-md')}
-              />
-              <ErrorMessage error={errors.imo} touched={touched.imo} />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Fecha de Arribo (ETA) *
-              </label>
-              <input
-                type="date"
-                name="fecha"
-                value={formData.fecha ? new Date(formData.fecha).toISOString().split('T')[0] : ''}
-                onChange={handleInputChangeWithValidation}
-                onBlur={handleBlur}
-                className={getFieldClassName('fecha', errors, touched, 'w-full px-3 py-2 border rounded-md')}
-              />
-              <ErrorMessage error={errors.fecha} touched={touched.fecha} />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Capacidad *
-              </label>
-              <input
-                type="text"
-                name="capacidad"
-                value={formData.capacidad}
-                onChange={handleInputChangeWithValidation}
-                onBlur={handleBlur}
-                className={getFieldClassName('capacidad', errors, touched, 'w-full px-3 py-2 border rounded-md')}
-                placeholder="Ej. 5000 TEU"
-              />
-              <ErrorMessage error={errors.capacidad} touched={touched.capacidad} />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Tipo *
-                </label>
-                <select
-                  name="tipo"
-                  value={formData.tipo}
-                  onChange={handleInputChangeWithValidation}
-                  onBlur={handleBlur}
-                  className={getFieldClassName('tipo', errors, touched, 'w-full px-3 py-2 border rounded-md')}
-                >
-                  <option value="">Seleccionar tipo...</option>
-                  <option value="contenedor">Portacontenedores</option>
-                  <option value="granel">Granelero</option>
-                  <option value="general">Carga general</option>
-                  <option value="cisterna">Tanquero</option>
-                </select>
-                <ErrorMessage error={errors.tipo} touched={touched.tipo} />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Estado *
-                </label>
-                <select
-                  name="estado"
-                  value={formData.estado}
-                  onChange={handleInputChangeWithValidation}
-                  onBlur={handleBlur}
-                  className={getFieldClassName('estado', errors, touched, 'w-full px-3 py-2 border rounded-md')}
-                >
-                  <option value="">Seleccionar estado...</option>
-                  <option value="pendiente">Pendiente</option>
-                  <option value="en-transito">En tránsito</option>
-                  <option value="en-ruta">En ruta</option>
-                  <option value="en-puerto">En puerto</option>
-                </select>
-                <ErrorMessage error={errors.estado} touched={touched.estado} />
-              </div>
-            </div>
-          </form>
-        </div>
-
-        <div className="flex justify-end gap-2 px-4 py-3 bg-gray-50 rounded-b-lg">
-          <button
-            className="px-3 py-1.5 bg-gray-200 hover:bg-gray-300 rounded text-sm"
-            onClick={() => setModalIsOpen(false)}
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Estado *
+          </label>
+          <select
+            name="estado"
+            value={formData.estado}
+            onChange={handleInputChangeWithValidation}
+            onBlur={handleBlur}
+            className={getFieldClassName('estado', errors, touched, 'w-full px-3 py-2 border rounded-md')}
           >
-            Cancelar
-          </button>
-          <button
-            className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded text-sm flex items-center"
-            onClick={handleFormSubmit}
-          >
-            <i className="fas fa-save mr-1"></i> Guardar
-          </button>
+            <option value="">Seleccionar estado...</option>
+            <option value="pendiente">Pendiente</option>
+            <option value="en-transito">En tránsito</option>
+            <option value="en-ruta">En ruta</option>
+            <option value="en-puerto">En puerto</option>
+          </select>
+          <ErrorMessage error={errors.estado} touched={touched.estado} />
         </div>
       </div>
-    </div>
+    </PaginaFormulario>
   );
 };
 

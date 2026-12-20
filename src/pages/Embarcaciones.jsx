@@ -1,26 +1,23 @@
 import { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import {
   getEmbarcacionesRequest,
-  createEmbarcacionRequest,
-  updateEmbarcacionRequest,
   deleteEmbarcacionRequest,
   getEmbarcacionesStatsRequest,
 } from "../api/embarcaciones";
 import { toast } from "react-hot-toast";
-import { formatDate, getColorEstado, getTextoEstado } from "../utils/helpers";
+import { formatDate, getColorEstado, getTextoEstado } from "../utils/helpers";
 import EmbarcacionesStats from "../components/embarcaciones/EmbarcacionesStats";
 import EmbarcacionesFilter from "../components/embarcaciones/EmbarcacionesFilter";
 import EmbarcacionesTable from "../components/embarcaciones/EmbarcacionesTable";
-import EmbarcacionesForm from "../components/embarcaciones/EmbarcacionesForm";
 import Pagination from "../components/Pagination";
 
 function Embarcaciones() {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [embarcaciones, setEmbarcaciones] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [modalIsOpen, setModalIsOpen] = useState(false);
-  const [currentEmbarcacion, setCurrentEmbarcacion] = useState(null);
   const [filtros, setFiltros] = useState({
     estado: "",
     tipo: "",
@@ -31,26 +28,18 @@ function Embarcaciones() {
   const [totalItems, setTotalItems] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
 
-  const [formData, setFormData] = useState({
-    nombre: "",
-    imo: "",
-    fecha: "",
-    capacidad: "",
-    tipo: "contenedor",
-    estado: "pendiente",
-  });
   const [estadisticas, setEstadisticas] = useState({
     activas: 0,
     enPuerto: 0,
     total: 0,
     variacionTotal: 0,
     variacionActivas: 0,
-    variacionPuerto: 0,
+    variacionPuerto: 0,
     enTransito: 0,
     enRuta: 0,
     pendientes: 0
   });
-  const [proximosArribosGlobal, setProximosArribosGlobal] = useState([]);
+  const [proximosArribosGlobal, setProximosArribosGlobal] = useState([]);
   useEffect(() => {
     cargarStats();
     cargarProximosArribos();
@@ -63,7 +52,7 @@ function Embarcaciones() {
         const data = res.data.data;
         const activas = (data.enTransito || 0) + (data.enRuta || 0);
         const enPuerto = data.enPuerto || 0;
-        const total = data.total || 0;
+        const total = data.total || 0;
         const variacionTotal = total > 0 ? Math.round((total / Math.max(total - 2, 1) - 1) * 100) : 0;
         const variacionActivas = activas > 0 ? Math.round((activas / Math.max(activas - 1, 1) - 1) * 100) : 0;
         const variacionPuerto = enPuerto > 0 ? Math.round((enPuerto / Math.max(enPuerto - 1, 1) - 1) * 100) : 0;
@@ -86,7 +75,7 @@ function Embarcaciones() {
   };
 
   const cargarProximosArribos = async () => {
-    try {
+    try {
       const params = {
         page: 1,
         limit: 4,
@@ -151,7 +140,7 @@ function Embarcaciones() {
   const handleItemsPerPageChange = (limit) => {
     setItemsPerPage(limit);
     setCurrentPage(1);
-  };
+  };
   const calcularEstadisticasEstado = () => {
     const estados = {
       "en-transito": {
@@ -182,18 +171,10 @@ function Embarcaciones() {
       ...estado,
       porcentaje: total > 0 ? (estado.cantidad / total) * 100 : 0,
     }));
-  };
+  };
 
   const estadisticasEstado = calcularEstadisticasEstado();
   const proximosArribos = proximosArribosGlobal;
-
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
 
   const handleFiltroChange = (e) => {
     const { name, value } = e.target;
@@ -204,98 +185,11 @@ function Embarcaciones() {
     setCurrentPage(1);
   };
 
-  const validateForm = () => {
-    const requiredFields = ["nombre", "fecha", "capacidad", "tipo"];
-    const missingFields = requiredFields.filter((field) => !formData[field]);
-
-    if (missingFields.length > 0) {
-      toast.error(
-        `Los siguientes campos son obligatorios: ${missingFields.join(", ")}`
-      );
-      return false;
-    }
-
-    return true;
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    if (!validateForm()) {
-      return;
-    }
-
-    try {
-      const embarcacionData = {
-        nombre: formData.nombre?.trim(),
-        imo: formData.imo?.trim() || undefined,
-        fecha: formData.fecha,
-        capacidad: formData.capacidad?.trim(),
-        tipo: formData.tipo,
-        estado: formData.estado || "pendiente",
-      };
-
-      Object.keys(embarcacionData).forEach((key) => {
-        if (embarcacionData[key] === undefined || embarcacionData[key] === "") {
-          delete embarcacionData[key];
-        }
-      });
-
-      if (currentEmbarcacion) {
-        await updateEmbarcacionRequest(currentEmbarcacion._id, embarcacionData);
-        toast.success("Embarcación actualizada correctamente");
-      } else {
-        await createEmbarcacionRequest(embarcacionData);
-        toast.success("Embarcación creada correctamente");
-      }
-
-      setModalIsOpen(false);
-      await Promise.all([
-        cargarEmbarcaciones(),
-        cargarStats(),
-        cargarProximosArribos()
-      ]);
-      
-      resetForm();
-    } catch (error) {
-      console.error("Error completo:", error);
-      toast.error(
-        error.response?.data?.message || "Error al guardar la embarcación"
-      );
-    }
-  };
-
-  const handleEdit = (embarcacion) => {
-    setCurrentEmbarcacion(embarcacion);
-
-    let fechaFormateada = "";
-    if (embarcacion.fecha) {
-      try {
-        const dateObj = new Date(embarcacion.fecha);
-        if (!isNaN(dateObj.getTime())) {
-          fechaFormateada = dateObj.toISOString().split("T")[0];
-        }
-      } catch (e) {
-        console.error("Error al formatear la fecha:", e);
-      }
-    }
-
-    setFormData({
-      nombre: embarcacion.nombre || "",
-      imo: embarcacion.imo || "",
-      fecha: fechaFormateada || "",
-      capacidad: embarcacion.capacidad || "",
-      tipo: embarcacion.tipo || "contenedor",
-      estado: embarcacion.estado || "pendiente",
-    });
-    setModalIsOpen(true);
-  };
-
   const handleDelete = async (id) => {
     if (window.confirm("¿Estás seguro de eliminar esta embarcación?")) {
       try {
         await deleteEmbarcacionRequest(id);
-        toast.success("Embarcación eliminada correctamente");
+        toast.success("Embarcación eliminada correctamente");
         await Promise.all([
           cargarEmbarcaciones(),
           cargarStats(),
@@ -306,23 +200,6 @@ function Embarcaciones() {
         toast.error("Error al eliminar la embarcación");
       }
     }
-  };
-
-  const resetForm = () => {
-    setFormData({
-      nombre: "",
-      imo: "",
-      fecha: "",
-      capacidad: "",
-      tipo: "contenedor",
-      estado: "pendiente",
-    });
-    setCurrentEmbarcacion(null);
-  };
-
-  const abrirModalCrear = () => {
-    resetForm();
-    setModalIsOpen(true);
   };
 
   const handleVerTodos = () => {
@@ -336,7 +213,7 @@ function Embarcaciones() {
       <div className="mb-6 flex justify-end">
         {user && user.rol === "admin" && (
           <button
-            onClick={abrirModalCrear}
+            onClick={() => navigate("/embarcaciones/nueva")}
             className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 flex items-center"
           >
             <i className="fas fa-plus mr-2"></i> Nueva Embarcación
@@ -355,7 +232,7 @@ function Embarcaciones() {
         <EmbarcacionesTable
           loading={loading}
           embarcacionesFiltradas={embarcaciones} 
-          handleEdit={handleEdit}
+          handleEdit={(registro) => navigate(`/embarcaciones/${registro._id}/editar`)}
           handleDelete={handleDelete}
           user={user}
         />
@@ -454,15 +331,6 @@ function Embarcaciones() {
           </div>
         </div>
       </div>
-
-      <EmbarcacionesForm
-        modalIsOpen={modalIsOpen}
-        setModalIsOpen={setModalIsOpen}
-        currentEmbarcacion={currentEmbarcacion}
-        handleSubmit={handleSubmit}
-        formData={formData}
-        handleInputChange={handleInputChange}
-      />
     </div>
   );
 }

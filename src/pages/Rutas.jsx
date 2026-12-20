@@ -1,9 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import {
   getRutasRequest,
-  createRutaRequest,
-  updateRutaRequest,
   deleteRutaRequest,
   getRutasStatsRequest,
 } from "../api/rutas";
@@ -12,19 +11,17 @@ import {
   getColorEstadoRuta,
   getEstadoTextRuta,
   getTipoTextRuta,
-} from "../utils/helpers";
+} from "../utils/helpers";
 import RutasStats from "../components/rutas/RutasStats";
 import RutasFilter from "../components/rutas/RutasFilter";
 import RutasTable from "../components/rutas/RutasTable";
-import RutasForm from "../components/rutas/RutasForm";
 import Pagination from "../components/Pagination";
 
 function Rutas() {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [rutas, setRutas] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [modalIsOpen, setModalIsOpen] = useState(false);
-  const [currentRuta, setCurrentRuta] = useState(null);
   const [filtros, setFiltros] = useState({
     tipo: "",
     estado: "",
@@ -35,22 +32,6 @@ function Rutas() {
   const [totalItems, setTotalItems] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
 
-  const [formData, setFormData] = useState({
-    idRuta: "",
-    nombre: "",
-    origen: "",
-    paisOrigen: "",
-    estadoOrigen: "",
-    destino: "",
-    paisDestino: "",
-    estadoDestino: "",
-    distancia: "",
-    duracion: "",
-    tipo: "regional",
-    estado: "activa",
-    viajesAnio: 0,
-  });
-
   const [stats, setStats] = useState({
     total: 0,
     activas: 0,
@@ -59,7 +40,7 @@ function Rutas() {
     costeras: 0,
     totalViajes: 0
   });
-  const [proximasSalidasGlobal, setProximasSalidasGlobal] = useState([]);
+  const [proximasSalidasGlobal, setProximasSalidasGlobal] = useState([]);
   const opcionesTipos = [
     { value: "internacional", label: "Internacional" },
     { value: "regional", label: "Regional" },
@@ -73,20 +54,6 @@ function Rutas() {
     { value: "inactiva", label: "Inactiva" },
   ];
 
-  const opcionesPaises = [
-    "Colombia",
-    "Ecuador",
-    "Perú",
-    "Chile",
-    "Argentina",
-    "Brasil",
-    "Panamá",
-    "Costa Rica",
-    "México",
-    "Estados Unidos",
-    "España",
-    "China",
-  ];
   useEffect(() => {
     cargarStats();
     cargarProximasSalidas();
@@ -104,7 +71,7 @@ function Rutas() {
   };
 
   const cargarProximasSalidas = async () => {
-    try {
+    try {
       const params = {
         page: 1,
         limit: 4,
@@ -169,18 +136,18 @@ function Rutas() {
   const handleItemsPerPageChange = (limit) => {
     setItemsPerPage(limit);
     setCurrentPage(1);
-  };
+  };
   const calcularEstadisticas = () => {
     const rutasActivas = stats.activas || 0;
-    const rutasTotales = stats.total || 0;
+    const rutasTotales = stats.total || 0;
     const distanciaTotal = stats.distanciaTotal || 0;
     const distanciaPromedio = stats.distanciaPromedio || 0;
-    const totalViajes = stats.totalViajes || 0;
+    const totalViajes = stats.totalViajes || 0;
     const tiposDistribucion = {
       internacional: stats.internacionales || 0,
       regional: stats.regionales || 0,
       costera: stats.costeras || 0,
-    };
+    };
     const variacionViajes = 0; 
 
     return {
@@ -194,17 +161,9 @@ function Rutas() {
       porcentajeActivas:
         rutasTotales > 0 ? Math.round((rutasActivas / rutasTotales) * 100) : 0,
     };
-  };
+  };
   const statsDisplay = calcularEstadisticas();
   const proximasSalidas = proximasSalidasGlobal;
-
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
 
   const handleFiltroChange = (e) => {
     const { name, value } = e.target;
@@ -213,80 +172,16 @@ function Rutas() {
       [name]: value,
     }));
     setCurrentPage(1);
-  };
+  };
   const handleVerTodas = () => {
     toast.success('Funcionalidad "Ver todas" en desarrollo');
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (
-      !formData.idRuta ||
-      !formData.nombre ||
-      !formData.origen ||
-      !formData.destino
-    ) {
-      toast.error("Por favor complete todos los campos obligatorios");
-      return;
-    }
-
-    try {
-      const rutaData = {
-        ...formData,
-        distancia: formData.distancia ? parseInt(formData.distancia) : 0,
-        viajesAnio: parseInt(formData.viajesAnio) || 0,
-      };
-
-      if (currentRuta) {
-        await updateRutaRequest(currentRuta._id, rutaData);
-        toast.success("Ruta actualizada correctamente");
-      } else {
-        await createRutaRequest(rutaData);
-        toast.success("Ruta creada correctamente");
-      }
-
-      setModalIsOpen(false);
-      setModalIsOpen(false);
-      await Promise.all([
-        cargarRutas(),
-        cargarStats(),
-        cargarProximasSalidas()
-      ]);
-      
-      resetForm();
-    } catch (error) {
-      console.error("Error al guardar ruta:", error);
-      const errorMessage =
-        error.response?.data?.message || "Error al guardar la ruta";
-      toast.error(errorMessage);
-    }
-  };
-
-  const handleEdit = (ruta) => {
-    setCurrentRuta(ruta);
-    setFormData({
-      idRuta: ruta.idRuta || "",
-      nombre: ruta.nombre || "",
-      origen: ruta.origen || "",
-      paisOrigen: ruta.paisOrigen || "",
-      estadoOrigen: ruta.estadoOrigen || "",
-      destino: ruta.destino || "",
-      paisDestino: ruta.paisDestino || "",
-      estadoDestino: ruta.estadoDestino || "",
-      distancia: ruta.distancia || "",
-      duracion: ruta.duracion || "",
-      tipo: ruta.tipo || "regional",
-      estado: ruta.estado || "activa",
-      viajesAnio: ruta.viajesAnio || 0,
-    });
-    setModalIsOpen(true);
   };
 
   const handleDelete = async (id) => {
     if (window.confirm("¿Estás seguro de eliminar esta ruta?")) {
       try {
         await deleteRutaRequest(id);
-        toast.success("Ruta eliminada correctamente");
+        toast.success("Ruta eliminada correctamente");
         await Promise.all([
           cargarRutas(),
           cargarStats(),
@@ -299,30 +194,6 @@ function Rutas() {
     }
   };
 
-  const resetForm = () => {
-    setFormData({
-      idRuta: "",
-      nombre: "",
-      origen: "",
-      paisOrigen: "",
-      estadoOrigen: "",
-      destino: "",
-      paisDestino: "",
-      estadoDestino: "",
-      distancia: "",
-      duracion: "",
-      tipo: "regional",
-      estado: "activa",
-      viajesAnio: 0,
-    });
-    setCurrentRuta(null);
-  };
-
-  const abrirModalCrear = () => {
-    resetForm();
-    setModalIsOpen(true);
-  };
-
   return (
     <div className="max-w-7xl mx-auto px-6 py-6">
       <h1 className="text-2xl font-bold mb-6">Gestión de Rutas</h1>
@@ -330,7 +201,7 @@ function Rutas() {
       <div className="mb-6 flex justify-end">
         {user && user.rol === "admin" && (
           <button
-            onClick={abrirModalCrear}
+            onClick={() => navigate("/rutas/nueva")}
             className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 flex items-center"
           >
             <i className="fas fa-plus mr-2"></i> Nueva Ruta
@@ -351,7 +222,7 @@ function Rutas() {
         <RutasTable
           loading={loading}
           rutasFiltradas={rutas} 
-          handleEdit={handleEdit}
+          handleEdit={(registro) => navigate(`/rutas/${registro._id}/editar`)}
           handleDelete={handleDelete}
           user={user}
         />
@@ -463,18 +334,6 @@ function Rutas() {
           </div>
         </div>
       </div>
-
-      <RutasForm
-        modalIsOpen={modalIsOpen}
-        setModalIsOpen={setModalIsOpen}
-        currentRuta={currentRuta}
-        handleSubmit={handleSubmit}
-        formData={formData}
-        handleInputChange={handleInputChange}
-        opcionesPaises={opcionesPaises}
-        opcionesTipos={opcionesTipos}
-        opcionesEstados={opcionesEstados}
-      />
     </div>
   );
 }

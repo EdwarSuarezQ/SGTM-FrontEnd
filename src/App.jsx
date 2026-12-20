@@ -20,6 +20,13 @@ const Estadisticas = lazy(() => import("./pages/Estadisticas"));
 const ExportarDatos = lazy(() => import("./pages/ExportarDatos"));
 const Profile = lazy(() => import("./pages/Profile"));
 const MiEspacio = lazy(() => import("./pages/MiEspacio"));
+const TareaFormulario = lazy(() => import("./pages/formularios/TareaFormulario"));
+const EmbarqueFormulario = lazy(() => import("./pages/formularios/EmbarqueFormulario"));
+const FacturaFormulario = lazy(() => import("./pages/formularios/FacturaFormulario"));
+const RutaFormulario = lazy(() => import("./pages/formularios/RutaFormulario"));
+const EmbarcacionFormulario = lazy(() => import("./pages/formularios/EmbarcacionFormulario"));
+const AlmacenFormulario = lazy(() => import("./pages/formularios/AlmacenFormulario"));
+const PersonalFormulario = lazy(() => import("./pages/formularios/PersonalFormulario"));
 
 const ADMIN = ["admin"];
 const PERSONAL_INTERNO = ["admin", "empleado"];
@@ -59,12 +66,26 @@ function App() {
               <Route path="rutas" element={<Rutas />} />
               <Route path="embarcaciones" element={<Embarcaciones />} />
               <Route path="almacen" element={<Almacenes />} />
+              <Route path="tareas/:id/editar" element={<TareaFormulario />} />
             </Route>
 
             <Route element={<RequiereRol roles={ADMIN} />}>
               <Route path="personal" element={<Personal />} />
               <Route path="estadisticas" element={<Estadisticas />} />
               <Route path="exportar-datos" element={<ExportarDatos />} />
+              <Route path="tareas/nueva" element={<TareaFormulario />} />
+              <Route path="embarques/nuevo" element={<EmbarqueFormulario />} />
+              <Route path="embarques/:id/editar" element={<EmbarqueFormulario />} />
+              <Route path="facturas/nueva" element={<FacturaFormulario />} />
+              <Route path="facturas/:id/editar" element={<FacturaFormulario />} />
+              <Route path="rutas/nueva" element={<RutaFormulario />} />
+              <Route path="rutas/:id/editar" element={<RutaFormulario />} />
+              <Route path="embarcaciones/nueva" element={<EmbarcacionFormulario />} />
+              <Route path="embarcaciones/:id/editar" element={<EmbarcacionFormulario />} />
+              <Route path="almacen/nuevo" element={<AlmacenFormulario />} />
+              <Route path="almacen/:id/editar" element={<AlmacenFormulario />} />
+              <Route path="personal/nuevo" element={<PersonalFormulario />} />
+              <Route path="personal/:id/editar" element={<PersonalFormulario />} />
             </Route>
           </Route>
 

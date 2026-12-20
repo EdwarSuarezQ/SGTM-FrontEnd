@@ -1,4 +1,4 @@
-import { Suspense, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import Navbar from "./Navbar";
 import Sidebar from "./Sidebar";
@@ -6,23 +6,38 @@ import Footer from "./Footer";
 import Loader from "./common/Loader";
 import { useAuth } from "../context/useAuth";
 
+const CLAVE_MENU = "sgtm:menu-contraido";
+
 export default function Layout() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
+  const [menuContraido, setMenuContraido] = useState(
+    () => localStorage.getItem(CLAVE_MENU) === "1"
+  );
   const { esDemo } = useAuth();
+
+  useEffect(() => {
+    localStorage.setItem(CLAVE_MENU, menuContraido ? "1" : "0");
+  }, [menuContraido]);
+
+  const cerrarMenuMovil = useCallback(() => setMenuMovilAbierto(false), []);
+  const alternarMenuMovil = useCallback(() => setMenuMovilAbierto((v) => !v), []);
+  const alternarContraido = useCallback(() => setMenuContraido((v) => !v), []);
 
   return (
     <div className="min-h-screen bg-gray-100 flex flex-col">
       <Navbar
-        onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
-        onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
+        menuMovilAbierto={menuMovilAbierto}
+        onToggleSidebar={alternarMenuMovil}
+        onToggleCollapse={alternarContraido}
+        menuContraido={menuContraido}
       />
 
       <div className="flex flex-1 pt-16">
         <Sidebar
-          isOpen={sidebarOpen}
-          onClose={() => setSidebarOpen(false)}
-          isCollapsed={sidebarCollapsed}
+          isOpen={menuMovilAbierto}
+          onClose={cerrarMenuMovil}
+          isCollapsed={menuContraido}
+          onToggleCollapse={alternarContraido}
         />
 
         <div className="flex-1 flex flex-col min-h-[calc(100vh-4rem)] min-w-0">

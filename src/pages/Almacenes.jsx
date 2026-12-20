@@ -1,26 +1,23 @@
 import { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import {
   getAlmacenesRequest,
-  createAlmacenRequest,
-  updateAlmacenRequest,
   deleteAlmacenRequest,
   getAlmacenesStatsRequest,
 } from "../api/almacenes";
 import { toast } from "react-hot-toast";
-import { getColorEstadoAlmacen, getTextoEstadoAlmacen } from "../utils/helpers";
+import { getColorEstadoAlmacen, getTextoEstadoAlmacen } from "../utils/helpers";
 import AlmacenesStats from "../components/almacenes/AlmacenesStats";
 import AlmacenesFilter from "../components/almacenes/AlmacenesFilter";
 import AlmacenesTable from "../components/almacenes/AlmacenesTable";
-import AlmacenesForm from "../components/almacenes/AlmacenesForm";
-import Pagination from "../components/Pagination";
+import Pagination from "../components/Pagination";
 
 function Almacenes() {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [almacenes, setAlmacenes] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [modalIsOpen, setModalIsOpen] = useState(false);
-  const [currentAlmacen, setCurrentAlmacen] = useState(null);
   const [filtros, setFiltros] = useState({
     estado: "",
     search: "",
@@ -30,14 +27,6 @@ function Almacenes() {
   const [totalItems, setTotalItems] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
 
-  const [formData, setFormData] = useState({
-    nombre: "",
-    ubicacion: "",
-    capacidad: "",
-    ocupacion: "",
-    estado: "operativo",
-    proximoMantenimiento: "",
-  });
   const [estadisticas, setEstadisticas] = useState({
     operativos: 0,
     enMantenimiento: 0,
@@ -49,7 +38,7 @@ function Almacenes() {
     variacionOperativos: 0,
     variacionCapacidad: 0,
   });
-  const [proximosMantenimientosGlobal, setProximosMantenimientosGlobal] = useState([]);
+  const [proximosMantenimientosGlobal, setProximosMantenimientosGlobal] = useState([]);
   useEffect(() => {
     cargarStats();
     cargarProximosMantenimientos();
@@ -59,7 +48,7 @@ function Almacenes() {
     try {
       const res = await getAlmacenesStatsRequest();
       if (res.data && res.data.success) {
-        const data = res.data.data;
+        const data = res.data.data;
         const variacionTotal = data.total > 0 ? Math.round(Math.random() * 20 - 10) : 0;
         const variacionOperativos = data.operativos > 0 ? Math.round(Math.random() * 20 - 10) : 0;
         const variacionCapacidad = data.capacidadTotal > 0 ? Math.round(Math.random() * 15 - 5) : 0;
@@ -79,7 +68,7 @@ function Almacenes() {
   };
 
   const cargarProximosMantenimientos = async () => {
-    try {
+    try {
       const params = {
         page: 1,
         limit: 4,
@@ -142,7 +131,7 @@ function Almacenes() {
   const handleItemsPerPageChange = (limit) => {
     setItemsPerPage(limit);
     setCurrentPage(1);
-  };
+  };
   
   const estadisticasEstado = [
     {
@@ -167,14 +156,6 @@ function Almacenes() {
 
   const proximosMantenimientos = proximosMantenimientosGlobal;
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
   const handleFiltroChange = (e) => {
     const { name, value } = e.target;
     setFiltros((prev) => ({
@@ -182,110 +163,13 @@ function Almacenes() {
       [name]: value,
     }));
     setCurrentPage(1);
-  };
-
-  const validateForm = () => {
-    const requiredFields = ["nombre", "ubicacion", "capacidad"];
-    const missingFields = requiredFields.filter((field) => !formData[field]);
-
-    if (missingFields.length > 0) {
-      toast.error(
-        `Los siguientes campos son obligatorios: ${missingFields.join(", ")}`
-      );
-      return false;
-    }
-    if (
-      formData.capacidad &&
-      (isNaN(formData.capacidad) || parseInt(formData.capacidad) <= 0)
-    ) {
-      toast.error("La capacidad debe ser un número mayor a 0");
-      return false;
-    }
-    if (
-      formData.ocupacion &&
-      (isNaN(formData.ocupacion) ||
-        parseInt(formData.ocupacion) < 0 ||
-        parseInt(formData.ocupacion) > 100)
-    ) {
-      toast.error("La ocupación debe ser un número entre 0 y 100");
-      return false;
-    }
-
-    return true;
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    if (!validateForm()) {
-      return;
-    }
-
-    try {
-      const almacenData = {
-        nombre: formData.nombre?.trim(),
-        ubicacion: formData.ubicacion?.trim(),
-        capacidad: parseInt(formData.capacidad),
-        ocupacion: formData.ocupacion ? parseInt(formData.ocupacion) : 0,
-        estado: formData.estado,
-        proximoMantenimiento: formData.proximoMantenimiento || undefined,
-      };
-
-      if (currentAlmacen) {
-        await updateAlmacenRequest(currentAlmacen._id, almacenData);
-        toast.success("Almacén actualizado correctamente");
-      } else {
-        await createAlmacenRequest(almacenData);
-        toast.success("Almacén creado correctamente");
-      }
-
-      setModalIsOpen(false);
-      setModalIsOpen(false);
-      await Promise.all([
-        cargarAlmacenes(),
-        cargarStats(),
-        cargarProximosMantenimientos()
-      ]);
-      
-      resetForm();
-    } catch (error) {
-      console.error("Error completo:", error);
-
-      if (error.response?.data?.errors) {
-        const validationErrors = error.response.data.errors;
-        const errorMessages = Object.entries(validationErrors).map(
-          ([field, message]) => `${field}: ${message}`
-        );
-
-        errorMessages.forEach((msg) => {
-          toast.error(msg, { duration: 5000 });
-        });
-      } else if (error.response?.data?.message) {
-        toast.error(error.response.data.message);
-      } else {
-        toast.error("Error al guardar el almacén");
-      }
-    }
-  };
-
-  const handleEdit = (almacen) => {
-    setCurrentAlmacen(almacen);
-    setFormData({
-      nombre: almacen.nombre || "",
-      ubicacion: almacen.ubicacion || "",
-      capacidad: almacen.capacidad || "",
-      ocupacion: almacen.ocupacion || "",
-      estado: almacen.estado || "operativo",
-      proximoMantenimiento: almacen.proximoMantenimiento || "",
-    });
-    setModalIsOpen(true);
   };
 
   const handleDelete = async (id) => {
     if (window.confirm("¿Estás seguro de eliminar este almacén?")) {
       try {
         await deleteAlmacenRequest(id);
-        toast.success("Almacén eliminado correctamente");
+        toast.success("Almacén eliminado correctamente");
         await Promise.all([
           cargarAlmacenes(),
           cargarStats(),
@@ -298,22 +182,6 @@ function Almacenes() {
     }
   };
 
-  const resetForm = () => {
-    setFormData({
-      nombre: "",
-      ubicacion: "",
-      capacidad: "",
-      ocupacion: "",
-      estado: "operativo",
-      proximoMantenimiento: "",
-    });
-    setCurrentAlmacen(null);
-  };
-
-  const abrirModalCrear = () => {
-    resetForm();
-    setModalIsOpen(true);
-  };
   const handleVerTodos = () => {
     toast.success('Funcionalidad "Ver todos" en desarrollo');
   };
@@ -325,7 +193,7 @@ function Almacenes() {
       <div className="mb-6 flex justify-end">
         {user && user.rol === "admin" && (
           <button
-            onClick={abrirModalCrear}
+            onClick={() => navigate("/almacen/nuevo")}
             className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 flex items-center"
           >
             <i className="fas fa-plus mr-2"></i> Nuevo Almacén
@@ -344,7 +212,7 @@ function Almacenes() {
         <AlmacenesTable
           loading={loading}
           almacenesFiltrados={almacenes} 
-          handleEdit={handleEdit}
+          handleEdit={(registro) => navigate(`/almacen/${registro._id}/editar`)}
           handleDelete={handleDelete}
           user={user}
         />
@@ -442,15 +310,6 @@ function Almacenes() {
           </div>
         </div>
       </div>
-
-      <AlmacenesForm
-        modalIsOpen={modalIsOpen}
-        setModalIsOpen={setModalIsOpen}
-        currentAlmacen={currentAlmacen}
-        handleSubmit={handleSubmit}
-        formData={formData}
-        handleInputChange={handleInputChange}
-      />
     </div>
   );
 }

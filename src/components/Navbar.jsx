@@ -8,46 +8,41 @@ function classNames(...classes) {
   return classes.filter(Boolean).join(' ');
 }
 
-export default function Navbar({ onToggleSidebar, onToggleCollapse }) {
+export default function Navbar({ onToggleSidebar, onToggleCollapse, menuMovilAbierto, menuContraido }) {
   const { user, logout } = useAuth();
 
-  const handleLogout = () => {
-    logout();
-  };
-
   return (
-    <header className="bg-blue-800 text-white shadow-md flex items-center justify-between px-4 py-4 fixed top-0 left-0 right-0 z-50 h-16">
-      <div className="flex items-center">
-        <button 
-          onClick={onToggleSidebar}
-          className="text-white focus:outline-none lg:hidden"
-        >
-          <i className="fas fa-bars w-5 h-5"></i>
-        </button>
+    <header className="bg-blue-800 text-white shadow-md flex items-center justify-between px-4 fixed top-0 left-0 right-0 z-50 h-16">
+      <button
+        type="button"
+        onClick={onToggleSidebar}
+        className="lg:hidden p-2 -ml-2 rounded-md hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        aria-label={menuMovilAbierto ? "Cerrar menú" : "Abrir menú"}
+        aria-expanded={menuMovilAbierto}
+      >
+        <i className={`fas ${menuMovilAbierto ? "fa-times" : "fa-bars"} w-5 text-center`}></i>
+      </button>
+      <button
+        type="button"
+        onClick={onToggleCollapse}
+        className="hidden lg:block p-2 -ml-2 rounded-md hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        aria-label={menuContraido ? "Expandir menú" : "Contraer menú"}
+        aria-expanded={!menuContraido}
+      >
+        <i className="fas fa-bars w-5 text-center"></i>
+      </button>
 
-        <button 
-          onClick={onToggleCollapse}
-          className="text-white focus:outline-none hidden lg:block ml-2"
-        >
-          <i className="fas fa-bars w-5 h-5"></i>
-        </button>
-      </div>
-
-      <div className="flex-1 flex items-center justify-between ml-4">
-        <h1 className="text-lg sm:text-xl font-bold flex items-center truncate">
-          <i className="fas fa-ship w-5 h-5 sm:w-6 sm:h-6 mr-2 flex-shrink-0"></i>
-          <span className="truncate">SGTM {}</span>
+      <div className="flex-1 flex items-center justify-between ml-3 min-w-0">
+        <Link to="/" className="text-lg sm:text-xl font-bold flex items-center min-w-0">
+          <i className="fas fa-ship mr-2 flex-shrink-0"></i>
+          <span className="truncate">SGTM</span>
           <span className="hidden sm:inline ml-1 text-blue-200">Buenaventura</span>
-        </h1>
+        </Link>
 
-        <div className="flex items-center space-x-4">
-          <button className="text-white focus:outline-none relative">
-            <i className="fas fa-bell w-5 h-5"></i>
-          </button>
-
+        <div className="flex items-center">
           <Menu as="div" className="relative">
             <div>
-              <Menu.Button 
+              <Menu.Button
                 id="profile-dropdown-btn"
                 className="flex items-center focus:outline-none"
               >
@@ -68,7 +63,7 @@ export default function Navbar({ onToggleSidebar, onToggleCollapse }) {
               leaveFrom="transform opacity-100 scale-100"
               leaveTo="transform opacity-0 scale-95"
             >
-              <Menu.Items 
+              <Menu.Items
                 id="profile-dropdown"
                 className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none z-10"
               >
@@ -90,7 +85,7 @@ export default function Navbar({ onToggleSidebar, onToggleCollapse }) {
                   <Menu.Item>
                     {({ active }) => (
                       <button
-                        onClick={handleLogout}
+                        onClick={logout}
                         className={classNames(
                           active ? 'bg-gray-100' : '',
                           'block w-full text-left px-4 py-2 text-sm text-gray-700 flex items-center'

@@ -1,28 +1,23 @@
 import { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import {
   getTareasRequest,
-  createTareaRequest,
-  updateTareaRequest,
   deleteTareaRequest,
   getTareasStatsRequest,
 } from "../api/tareas";
-import { getPersonalRequest } from "../api/personal";
 import { toast } from "react-hot-toast";
-import { getColorPrioridad, getEstadoText } from "../utils/helpers";
+import { getColorPrioridad, getEstadoText } from "../utils/helpers";
 import TareasStats from "../components/tareas/TareasStats";
 import TareasFilter from "../components/tareas/TareasFilter";
 import TareasTable from "../components/tareas/TareasTable";
-import TareasForm from "../components/tareas/TareasForm";
 import Pagination from "../components/Pagination";
 
 function Tareas() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [tareas, setTareas] = useState([]);
-  const [personal, setPersonal] = useState([]);
-  const [modalIsOpen, setModalIsOpen] = useState(false);
-  const [currentTarea, setCurrentTarea] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [filtroEstado, setFiltroEstado] = useState("");
   const [filtroPrioridad, setFiltroPrioridad] = useState("");
   const [busqueda, setBusqueda] = useState("");
@@ -39,22 +34,10 @@ function Tareas() {
   });
   const [proximasTareasGlobal, setProximasTareasGlobal] = useState([]);
 
-  const [formData, setFormData] = useState({
-    titulo: "",
-    descripcion: "",
-    estado: "",
-    prioridad: "",
-    fecha: "",
-    asignado: "",
-    asignadoEmail: "",
-    departamento: "",
-  });
-  const esAdmin = user?.rol === "admin";
   useEffect(() => {
-    if (esAdmin) cargarPersonal();
     cargarStats();
     cargarProximasTareas();
-  }, [esAdmin]);
+  }, []);
 
   const cargarStats = async () => {
     try {
@@ -68,7 +51,7 @@ function Tareas() {
   };
 
   const cargarProximasTareas = async () => {
-    try {
+    try {
       const params = {
         page: 1,
         limit: 4,
@@ -126,31 +109,6 @@ function Tareas() {
     return () => clearTimeout(timer);
   }, [cargarTareas]);
 
-  const cargarPersonal = async () => {
-    try {
-      const res = await getPersonalRequest();
-
-      if (
-        res.data &&
-        res.data.success &&
-        res.data.data &&
-        Array.isArray(res.data.data.items)
-      ) {
-        const personalActivo = res.data.data.items.filter((p) => {
-          const estado = p.estado?.toLowerCase() || "";
-          return estado === "activo" || p.activo === true;
-        });
-
-        setPersonal(personalActivo);
-      } else {
-        setPersonal([]);
-      }
-    } catch (error) {
-      console.error("Error al cargar personal:", error);
-      setPersonal([]);
-    }
-  };
-
   const handlePageChange = (page) => {
     setCurrentPage(page);
   };
@@ -160,94 +118,11 @@ function Tareas() {
     setCurrentPage(1); 
   };
 
-  const handleAsignadoChange = (e) => {
-    const personaId = e.target.value;
-    const personaSeleccionada = personal.find((p) => p._id === personaId);
-
-    setFormData({
-      ...formData,
-      asignadoId: personaId, 
-      asignado: personaSeleccionada ? personaSeleccionada.nombre : "", 
-      departamento: personaSeleccionada ? personaSeleccionada.departamento : "",
-    });
-  };
-
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData({
-      ...formData,
-      [name]: value,
-    });
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    if (!formData.titulo.trim()) {
-      toast.error("El título es requerido");
-      return;
-    }
-
-    try {
-      const tareaData = {
-        ...formData,
-        fecha: formData.fecha, 
-      };
-
-      if (currentTarea) {
-        await updateTareaRequest(currentTarea._id, tareaData);
-        toast.success("Tarea actualizada correctamente");
-      } else {
-        await createTareaRequest(tareaData);
-        toast.success("Tarea creada correctamente");
-      }
-
-      setModalIsOpen(false);
-      await Promise.all([
-        cargarTareas(),
-        cargarStats(),
-        cargarProximasTareas()
-      ]);
-      setFormData({
-        titulo: "",
-        descripcion: "",
-        estado: "",
-        prioridad: "",
-        fecha: "",
-        asignado: "",
-        departamento: "",
-      });
-      setCurrentTarea(null);
-    } catch (error) {
-      console.error("Error al guardar la tarea:", error);
-      console.error("Respuesta del servidor:", error.response?.data);
-      toast.error(error.response?.data?.message || "Error al guardar la tarea");
-    }
-  };
-
-  const handleEdit = (tarea) => {
-    setCurrentTarea(tarea);
-    const fechaFormateada = tarea.fecha 
-      ? new Date(tarea.fecha).toISOString().split("T")[0]
-      : new Date().toISOString().split("T")[0];
-
-    setFormData({
-      titulo: tarea.titulo || "",
-      descripcion: tarea.descripcion || "",
-      estado: tarea.estado || "pendiente",
-      prioridad: tarea.prioridad || "media",
-      fecha: fechaFormateada,
-      asignado: tarea.asignado || "",
-      departamento: tarea.departamento || "",
-    });
-    setModalIsOpen(true);
-  };
-
   const handleDelete = async (id) => {
     if (window.confirm("¿Estás seguro de eliminar esta tarea?")) {
       try {
         await deleteTareaRequest(id);
-        toast.success("Tarea eliminada correctamente");
+        toast.success("Tarea eliminada correctamente");
         await Promise.all([
           cargarTareas(),
           cargarStats(),
@@ -260,20 +135,6 @@ function Tareas() {
     }
   };
 
-  const abrirModalCrear = () => {
-    setCurrentTarea(null);
-    setFormData({
-      titulo: "",
-      descripcion: "",
-      estado: "",
-      prioridad: "",
-      fecha: "",
-      asignado: "",
-      asignadoEmail: "",
-      departamento: "",
-    });
-    setModalIsOpen(true);
-  };
   const tareasPendientes = stats.pendientes;
   const tareasCompletadas = stats.completadas;
   const eficiencia =
@@ -290,7 +151,7 @@ function Tareas() {
       ? Math.round((tareasAltaPrioridad / stats.total) * 100)
       : 0;
   const eficienciaSemanaPasada = 72;
-  const diferencia = eficiencia - eficienciaSemanaPasada;
+  const diferencia = eficiencia - eficienciaSemanaPasada;
   const estadisticasEstado = [
     {
       nombre: "En progreso",
@@ -309,7 +170,7 @@ function Tareas() {
     },
   ];
 
-  const totalTareasGlobal = stats.total;
+  const totalTareasGlobal = stats.total;
   const proximasTareas = proximasTareasGlobal;
 
   return (
@@ -319,7 +180,7 @@ function Tareas() {
       <div className="mb-6 flex justify-end">
         {user && user.rol === "admin" && (
           <button
-            onClick={abrirModalCrear}
+            onClick={() => navigate("/tareas/nueva")}
             className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 flex items-center"
           >
             <i className="fas fa-plus mr-2"></i> Nueva Tarea
@@ -349,7 +210,7 @@ function Tareas() {
         <TareasTable
           loading={loading}
           tareasFiltradas={tareas} 
-          handleEdit={handleEdit}
+          handleEdit={(tarea) => navigate(`/tareas/${tarea._id}/editar`)}
           handleDelete={handleDelete}
           user={user}
         />
@@ -455,18 +316,6 @@ function Tareas() {
           </div>
         </div>
       </div>
-
-      <TareasForm
-        modalIsOpen={modalIsOpen}
-        setModalIsOpen={setModalIsOpen}
-        currentTarea={currentTarea}
-        handleSubmit={handleSubmit}
-        formData={formData}
-        handleInputChange={handleInputChange}
-        handleAsignadoChange={handleAsignadoChange}
-        personal={personal}
-        user={user}
-      />
     </div>
   );
 }

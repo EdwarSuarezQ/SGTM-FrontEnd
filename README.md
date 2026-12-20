@@ -1,156 +1,112 @@
-# SGTM-CRUD Frontend
+# SGTM · Frontend
 
-Interfaz de usuario para el sistema de gestión de transporte marítimo.
+[![CI](https://github.com/EdwarSuarezQ/SGTM-FrontEnd-/actions/workflows/ci.yml/badge.svg)](https://github.com/EdwarSuarezQ/SGTM-FrontEnd-/actions/workflows/ci.yml)
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)
+![Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?logo=vercel&logoColor=white)
 
----
+Interfaz web del **Sistema de Gestión de Transporte Marítimo (SGTM)** para el puerto de Buenaventura: embarques, rutas, embarcaciones, almacenes, personal, facturas y tareas en un solo panel, con vistas distintas según el rol del usuario.
 
-## 📋 Requisitos Previos
+**[Ver la aplicación en vivo](https://sgtm.vercel.app)** · Pulsa **Entrar como demo** para probarla sin registrarte (cuenta de administrador en modo solo lectura).
 
-### 1. Node.js (v18 o superior)
+API: [SGTM-BackEnd](https://github.com/EdwarSuarezQ/SGTM-BackEnd)
 
-**Verificar:**
-```bash
-node --version
-npm --version
-```
-
-**Instalar:**
-- Descarga desde [https://nodejs.org/](https://nodejs.org/) (versión LTS)
-
-### 2. Backend corriendo
-
-- El backend debe estar corriendo en `http://localhost:4000`
-- Ver [backend/README.md](../backend/README.md) para instrucciones
+![Panel principal](docs/panel.jpg)
 
 ---
 
-## 🛠️ Tecnologías Utilizadas
+## Capturas
 
-### Core
-| Tecnología | Versión | Propósito |
-|------------|---------|-----------|
-| **React** | ^18.2.0 | Biblioteca de UI |
-| **Vite** | ^5.0.8 | Build tool |
-| **React Router** | ^6.30.2 | Navegación |
-| **Axios** | ^1.13.2 | Cliente HTTP |
+| Inicio de sesión | Lista de embarques |
+|---|---|
+| ![Inicio de sesión](docs/login.jpg) | ![Lista de embarques](docs/embarques.jpg) |
 
-### Estilos y UI
-| Tecnología | Versión | Propósito |
-|------------|---------|-----------|
-| **Tailwind CSS** | ^3.4.18 | Framework de estilos |
-| **Lucide React** | ^0.554.0 | Iconos |
-| **@heroicons/react** | ^2.2.0 | Iconos adicionales |
-| **Font Awesome** | ^7.1.0 | Iconos Font Awesome |
+| Formulario en su propia página | Menú contraído a íconos |
+|---|---|
+| ![Formulario de embarque](docs/formulario.jpg) | ![Menú contraído](docs/menu-contraido.jpg) |
 
-### Formularios y Validación
-| Tecnología | Versión | Propósito |
-|------------|---------|-----------|
-| **React Hook Form** | ^7.49.2 | Manejo de formularios |
-| **React Select** | ^5.10.2 | Selectores avanzados |
+<p align="center">
+  <img src="docs/movil-panel.jpg" alt="Panel en móvil" width="260">
+  &nbsp;&nbsp;
+  <img src="docs/movil-menu.jpg" alt="Menú en móvil" width="260">
+</p>
 
-### Utilidades
-| Tecnología | Versión | Propósito |
-|------------|---------|-----------|
-| **React Hot Toast** | ^2.6.0 | Notificaciones |
-| **XLSX** | ^0.18.5 | Exportación a Excel |
-| **Date-fns** | ^4.1.0 | Manipulación de fechas |
-| **Country State City** | ^3.2.1 | Datos geográficos |
+## Funcionalidades
+
+- **Acceso:** inicio de sesión y botón **Entrar como demo** sin credenciales.
+- **Panel:** resumen de personal, tareas y almacenes, actividad reciente y accesos rápidos.
+- **Siete módulos:** tareas, embarques, rutas, facturas, personal, embarcaciones y almacenes, con búsqueda, filtros y paginación.
+- **Formularios en páginas propias** (`/embarques/nuevo`, `/embarques/:id/editar`…), con validación campo por campo y enlace para volver a la lista.
+- **Permisos por rol:** el administrador ve todo; el empleado, sus tareas y la información de consulta; el cliente, embarques y facturas. Las rutas sin permiso no se muestran en el menú.
+- **Menú lateral:** en computador se contrae a una franja de íconos (con el nombre al pasar el mouse) y recuerda tu elección; en móvil se abre como panel deslizable.
+- **Estadísticas y exportación** de datos a Excel.
+- **Servidor dormido:** si la API tarda más de 3 s en responder, aparece el aviso «Despertando el servidor…».
+- **Carga por partes:** cada página se descarga solo cuando se visita.
+
+## Tecnologías
+
+| Área | Herramientas |
+|---|---|
+| Interfaz | React 18, React Router 6, Tailwind CSS, Heroicons, lucide-react |
+| Formularios | react-select, country-state-city |
+| Peticiones | axios (con token JWT) |
+| Notificaciones | react-hot-toast |
+| Exportación | exceljs |
+| Calidad | ESLint |
+| CI / despliegue | GitHub Actions, Vercel |
 
 ---
 
-## 🚀 Instalación
+## Instalación local
 
-### 1. Navega a la carpeta del frontend
-
-```bash
-cd frontEnd
-```
-
-### 2. Instala las dependencias
+Requisitos: Node.js 22 o superior y la [API](https://github.com/EdwarSuarezQ/SGTM-BackEnd) en ejecución.
 
 ```bash
+git clone https://github.com/EdwarSuarezQ/SGTM-FrontEnd-.git
+cd SGTM-FrontEnd-
 npm install
-```
-
-### 3. (Opcional) Configura variables de entorno
-
-Solo si tu backend NO está en `http://localhost:4000`, crea un archivo `.env`:
-
-```env
-VITE_API_URL=http://localhost:4000/api
-```
-
-### 4. Inicia la aplicación
-
-```bash
-# Modo desarrollo
+cp .env.example .env
 npm run dev
-
-# Construir para producción
-npm run build
-
-# Previsualizar build
-npm run preview
 ```
 
----
+### Variables de entorno
 
-## 📂 Estructura del Proyecto
+| Variable | Descripción |
+|---|---|
+| `VITE_API_URL` | URL de la API **sin** `/api` al final (por ejemplo `http://localhost:4000`) |
+
+Recuerda añadir la URL del frontend a `CORS_ORIGIN` en el `.env` de la API.
+
+### Scripts
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Servidor de desarrollo de Vite |
+| `npm run build` | Compila la versión de producción en `dist/` |
+| `npm run preview` | Sirve localmente la compilación |
+| `npm run lint` | Revisa el código con ESLint |
+
+GitHub Actions ejecuta `lint` y `build` en cada push y pull request.
+
+## Estructura
 
 ```
-frontEnd/
-├── src/
-│   ├── components/       # Componentes reutilizables
-│   │   ├── common/       # Componentes comunes
-│   │   ├── dashboard/    # Dashboard
-│   │   ├── tareas/       # Tareas
-│   │   ├── embarques/    # Embarques
-│   │   ├── personal/     # Personal
-│   │   ├── almacenes/    # Almacenes
-│   │   ├── embarcaciones/# Embarcaciones
-│   │   ├── facturas/     # Facturas
-│   │   └── rutas/        # Rutas
-│   │
-│   ├── pages/            # Páginas principales
-│   ├── context/          # Context API (Auth)
-│   ├── api/              # Configuración Axios
-│   ├── utils/            # Utilidades
-│   ├── App.jsx           # Componente raíz
-│   ├── main.jsx          # Punto de entrada
-│   └── index.css         # Estilos globales
-│
-├── public/               # Archivos estáticos
-├── .env                  # Variables de entorno (opcional)
-├── package.json          # Dependencias
-├── tailwind.config.js    # Configuración Tailwind
-└── vite.config.js        # Configuración Vite
+src/
+├── api/            # Peticiones a la API por módulo
+├── components/     # Menú, barra superior, tablas, filtros y formularios de cada módulo
+├── context/        # Sesión del usuario
+├── hooks/          # Lógica compartida de los formularios
+├── pages/          # Páginas de cada módulo
+│   └── formularios/  # Páginas de crear y editar
+├── utils/          # Fechas, opciones de listas y validación
+├── App.jsx         # Rutas y permisos por rol
+└── main.jsx        # Punto de entrada
+docs/               # Capturas del README
 ```
 
----
+## Autor
 
-## 🎨 Características
-
-- ✅ Diseño responsive (móvil, tablet, desktop)
-- ✅ Autenticación con JWT
-- ✅ CRUD completo para todos los recursos
-- ✅ Dashboard con estadísticas
-- ✅ Exportación de datos (JSON, CSV, Excel)
-- ✅ Validación de formularios
-- ✅ Notificaciones elegantes
-- ✅ Búsqueda y filtros
-- ✅ Paginación
-
----
-
-## ❓ Solución de Problemas
-
-| Error | Solución |
-|-------|----------|
-| "Cannot find module" | `rm -rf node_modules && npm install` |
-| "Network Error" | Verifica que el backend esté en `http://localhost:4000` |
-| "Unexpected token '<'" | Problema de CORS, verifica configuración del backend |
-| Estilos no cargan | `rm -rf node_modules/.vite && npm run dev` |
-
---------------------------------
+**Edwar Suárez** · [GitHub](https://github.com/EdwarSuarezQ)
 
 [Ver](https://sgtm.vercel.app)

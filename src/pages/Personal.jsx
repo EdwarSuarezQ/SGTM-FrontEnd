@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
+import { DEPARTAMENTOS } from "../utils/opciones";
 import { useAuth } from "../context/useAuth";
 import {
   getPersonalRequest,
-  createPersonalRequest,
-  updatePersonalRequest,
   deletePersonalRequest,
   getPersonalStatsRequest,
 } from "../api/personal";
@@ -11,23 +11,20 @@ import { toast } from "react-hot-toast";
 import {
   getIniciales,
   getColorIniciales,
-  validarEmail,
   getEstadoTextPersonal,
   getColorEstadoPersonal,
   getColorDepartamento,
-} from "../utils/helpers";
+} from "../utils/helpers";
 import PersonalStats from "../components/personal/PersonalStats";
 import PersonalFilter from "../components/personal/PersonalFilter";
 import PersonalTable from "../components/personal/PersonalTable";
-import PersonalForm from "../components/personal/PersonalForm";
 import Pagination from "../components/Pagination";
 
 function Personal() {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [personal, setPersonal] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [modalIsOpen, setModalIsOpen] = useState(false);
-  const [currentPersonal, setCurrentPersonal] = useState(null);
   const [filtros, setFiltros] = useState({
     departamento: "",
     estado: "",
@@ -38,57 +35,14 @@ function Personal() {
   const [totalItems, setTotalItems] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
 
-  const [formData, setFormData] = useState({
-    nombre: "",
-    email: "",
-    tipoDocumento: "",
-    numeroDocumento: "",
-    puesto: "",
-    departamento: "",
-    estado: "activo",
-    rol: 2,
-  });
   const [stats, setStats] = useState({
     total: 0,
     activos: 0,
     inactivos: 0,
     porDepartamento: []
   });
-  const [nuevosIngresosGlobal, setNuevosIngresosGlobal] = useState([]);
-  const opcionesPuestos = [
-    "Coordinador de Operaciones",
-    "Especialista en Aduanas",
-    "Técnico de Mantenimiento",
-    "Supervisora de Almacén",
-    "Analista de Documentación",
-    "Gerente de Logística",
-    "Operador Portuario",
-    "Asistente Administrativo",
-    "Jefe de Turno",
-    "Inspector de Calidad",
-    "Jefe de Operaciones",
-    "Auxiliar de Almacén",
-    "Conductor",
-    "Mecánico",
-    "Contador",
-    "Recepcionista",
-    "Vigilante"
-  ];
+  const [nuevosIngresosGlobal, setNuevosIngresosGlobal] = useState([]);
 
-  const opcionesDepartamentos = [
-    "Logística",
-    "Gestión de Documentos",
-    "Operaciones Portuarias",
-    "Mantenimiento",
-    "Administración",
-    "Recursos Humanos",
-    "Finanzas",
-    "TI y Sistemas",
-    "Seguridad",
-    "Calidad",
-    "Almacén",
-    "Transporte"
-  ];
   useEffect(() => {
     cargarStats();
     cargarNuevosIngresos();
@@ -170,9 +124,9 @@ function Personal() {
   const handleItemsPerPageChange = (limit) => {
     setItemsPerPage(limit);
     setCurrentPage(1);
-  };
+  };
   const calcularEstadisticas = () => {
-    const activos = stats.activos || 0;
+    const activos = stats.activos || 0;
     const departamentos = stats.porDepartamento ? stats.porDepartamento.length : 0;
     const total = stats.total || 0;
     const promedioPorDepto =
@@ -184,7 +138,7 @@ function Personal() {
       promedioPorDepto,
       total,
     };
-  };
+  };
   const calcularVariacionPersonal = () => {
     const personalActual = personal.length;
     const personalAnterior = Math.round(personalActual * 0.9);
@@ -192,29 +146,21 @@ function Personal() {
     return Math.round(
       ((personalActual - personalAnterior) / personalAnterior) * 100
     );
-  };
+  };
   const statsDisplay = calcularEstadisticas();
   const totalPersonalGlobal = stats.total || 0;
   const porcentajeActivos =
     totalPersonalGlobal > 0 ? Math.round((statsDisplay.activos / totalPersonalGlobal) * 100) : 0;
-  const variacionPersonal = calcularVariacionPersonal();
-  const estadisticasDepartamentos = opcionesDepartamentos.map((depto) => {
+  const variacionPersonal = calcularVariacionPersonal();
+  const estadisticasDepartamentos = DEPARTAMENTOS.map((depto) => {
     const deptoData = stats.porDepartamento?.find(d => d._id === depto);
     return {
       nombre: depto,
       color: getColorDepartamento(depto),
       cantidad: deptoData ? deptoData.count : 0,
     };
-  });
+  });
   const nuevosIngresos = nuevosIngresosGlobal;
-
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
 
   const handleFiltroChange = (e) => {
     const { name, value } = e.target;
@@ -225,80 +171,11 @@ function Personal() {
     setCurrentPage(1);
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (
-      !formData.nombre ||
-      !formData.email ||
-      !formData.tipoDocumento ||
-      !formData.numeroDocumento ||
-      !formData.puesto ||
-      !formData.departamento
-    ) {
-      toast.error("Por favor complete todos los campos obligatorios");
-      return;
-    }
-
-    if (!validarEmail(formData.email)) {
-      toast.error(
-        "Por favor ingresa un email válido (ejemplo: usuario@dominio.com)"
-      );
-      return;
-    }
-
-    try {
-      const personalData = {
-        ...formData,
-        email: formData.email.toLowerCase(),
-        tipoDocumento: Number(formData.tipoDocumento),
-        rol: Number(formData.rol)
-      };
-
-      if (currentPersonal) {
-        await updatePersonalRequest(currentPersonal._id, personalData);
-        toast.success("Empleado actualizado correctamente");
-      } else {
-        await createPersonalRequest(personalData);
-        toast.success("Empleado creado correctamente");
-      }
-
-      setModalIsOpen(false);
-      setModalIsOpen(false);
-      await Promise.all([
-        cargarPersonal(),
-        cargarStats(),
-        cargarNuevosIngresos()
-      ]);
-      
-      resetForm();
-    } catch (error) {
-      console.error("Error al guardar personal:", error);
-      const errorMessage =
-        error.response?.data?.message || "Error al guardar el empleado";
-      toast.error(errorMessage);
-    }
-  };
-
-  const handleEdit = (persona) => {
-    setCurrentPersonal(persona);
-    setFormData({
-      nombre: persona.nombre || "",
-      email: persona.email || "",
-      tipoDocumento: persona.tipoDocumento || "",
-      numeroDocumento: persona.numeroDocumento || "",
-      puesto: persona.puesto || "",
-      departamento: persona.departamento || "",
-      estado: persona.estado || "activo",
-      rol: persona.usuarioId?.rol || 2,
-    });
-    setModalIsOpen(true);
-  };
-
   const handleDelete = async (id) => {
     if (window.confirm("¿Estás seguro de eliminar este empleado?")) {
       try {
         await deletePersonalRequest(id);
-        toast.success("Empleado eliminado correctamente");
+        toast.success("Empleado eliminado correctamente");
         await Promise.all([
           cargarPersonal(),
           cargarStats(),
@@ -311,25 +188,6 @@ function Personal() {
     }
   };
 
-  const resetForm = () => {
-    setFormData({
-      nombre: "",
-      email: "",
-      tipoDocumento: "",
-      numeroDocumento: "",
-      puesto: "",
-      departamento: "",
-      estado: "activo",
-      rol: 2,
-    });
-    setCurrentPersonal(null);
-  };
-
-  const abrirModalCrear = () => {
-    resetForm();
-    setModalIsOpen(true);
-  };
-
   return (
     <div className="max-w-7xl mx-auto px-6 py-6">
       <h1 className="text-2xl font-bold mb-6">Gestión de Personal</h1>
@@ -337,7 +195,7 @@ function Personal() {
       <div className="mb-6 flex justify-end">
         {user && user.rol === "admin" && (
           <button
-            onClick={abrirModalCrear}
+            onClick={() => navigate("/personal/nuevo")}
             className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 flex items-center"
           >
             <i className="fas fa-plus mr-2"></i> Nuevo Empleado
@@ -356,13 +214,13 @@ function Personal() {
         <PersonalFilter
           filtros={filtros}
           handleFiltroChange={handleFiltroChange}
-          opcionesDepartamentos={opcionesDepartamentos}
+          opcionesDepartamentos={DEPARTAMENTOS}
         />
 
         <PersonalTable
           loading={loading}
           personalFiltrado={personal} 
-          handleEdit={handleEdit}
+          handleEdit={(registro) => navigate(`/personal/${registro._id}/editar`)}
           handleDelete={handleDelete}
           user={user}
         />
@@ -394,7 +252,7 @@ function Personal() {
           <div className="space-y-4">
             {estadisticasDepartamentos.map((depto) => {
               const porcentaje =
-                totalPersonalGlobal > 0 ? Math.round((depto.cantidad / totalPersonalGlobal) * 100) : 0;
+                totalPersonalGlobal > 0 ? Math.round((depto.cantidad / totalPersonalGlobal) * 100) : 0;
               const colorClasses = {
                 blue: "bg-blue-500",
                 green: "bg-green-500",
@@ -482,17 +340,6 @@ function Personal() {
           </div>
         </div>
       </div>
-
-      <PersonalForm
-        modalIsOpen={modalIsOpen}
-        setModalIsOpen={setModalIsOpen}
-        currentPersonal={currentPersonal}
-        handleSubmit={handleSubmit}
-        formData={formData}
-        handleInputChange={handleInputChange}
-        opcionesPuestos={opcionesPuestos}
-        opcionesDepartamentos={opcionesDepartamentos}
-      />
     </div>
   );
 }

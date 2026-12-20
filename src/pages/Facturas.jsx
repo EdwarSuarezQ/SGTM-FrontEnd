@@ -1,32 +1,27 @@
 import { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import {
   getFacturasRequest,
-  createFacturaRequest,
-  updateFacturaRequest,
   deleteFacturaRequest,
   getFacturasStatsRequest,
 } from "../api/facturas";
-import { getEmbarquesRequest } from "../api/embarques";
 import { toast } from "react-hot-toast";
 import {
   formatCurrency,
   getColorEstadoFactura,
   getEstadoTextFactura,
-} from "../utils/helpers";
+} from "../utils/helpers";
 import FacturasStats from "../components/facturas/FacturasStats";
 import FacturasFilter from "../components/facturas/FacturasFilter";
 import FacturasTable from "../components/facturas/FacturasTable";
-import FacturasForm from "../components/facturas/FacturasForm";
 import Pagination from "../components/Pagination";
 
 function Facturas() {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [facturas, setFacturas] = useState([]);
-  const [embarques, setEmbarques] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [modalIsOpen, setModalIsOpen] = useState(false);
-  const [currentFactura, setCurrentFactura] = useState(null);
   const [filtros, setFiltros] = useState({
     estado: "",
     cliente: "",
@@ -36,15 +31,6 @@ function Facturas() {
   const [itemsPerPage, setItemsPerPage] = useState(5);
   const [totalItems, setTotalItems] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
-
-  const [formData, setFormData] = useState({
-    idFactura: "",
-    cliente: "",
-    embarqueId: "",
-    fechaEmision: "",
-    monto: "",
-    estado: "pendiente",
-  });
 
   const [stats, setStats] = useState({
     total: 0,
@@ -56,13 +42,13 @@ function Facturas() {
     totalPagado: 0,
     totalPendiente: 0
   });
-  const [proximosVencimientosGlobal, setProximosVencimientosGlobal] = useState([]);
+  const [proximosVencimientosGlobal, setProximosVencimientosGlobal] = useState([]);
   const opcionesEstados = [
     { value: "pagada", label: "Pagada" },
     { value: "pendiente", label: "Pendiente" },
     { value: "vencida", label: "Vencida" },
     { value: "cancelada", label: "Cancelada" },
-  ];
+  ];
   useEffect(() => {
     cargarStats();
     cargarProximosVencimientos();
@@ -80,7 +66,7 @@ function Facturas() {
   };
 
   const cargarProximosVencimientos = async () => {
-    try {
+    try {
       const params = {
         page: 1,
         limit: 4,
@@ -95,9 +81,8 @@ function Facturas() {
     } catch (error) {
       console.error("Error al cargar próximos vencimientos:", error);
     }
-  };
+  };
   useEffect(() => {
-    cargarEmbarques();
   }, []);
 
   const cargarFacturas = useCallback(async () => {
@@ -141,20 +126,6 @@ function Facturas() {
     return () => clearTimeout(timer);
   }, [cargarFacturas]);
 
-  const cargarEmbarques = async () => {
-    try {
-      const res = await getEmbarquesRequest();
-      if (res.data?.success && Array.isArray(res.data.data?.items)) {
-        const embarquesActivos = res.data.data.items.filter(
-          (embarque) => embarque.estado !== "cancelado"
-        );
-        setEmbarques(embarquesActivos);
-      }
-    } catch (error) {
-      console.error("Error al cargar embarques:", error);
-    }
-  };
-
   const handlePageChange = (page) => {
     setCurrentPage(page);
   };
@@ -162,7 +133,7 @@ function Facturas() {
   const handleItemsPerPageChange = (limit) => {
     setItemsPerPage(limit);
     setCurrentPage(1);
-  };
+  };
   const calcularEstadisticas = () => {
     const facturasPendientes = stats.pendientes || 0;
     const facturasPagadas = stats.pagadas || 0;
@@ -179,7 +150,7 @@ function Facturas() {
       ingresosTotales: formatCurrency(ingresosTotales),
       facturasTotales: stats.total || 0,
     };
-  };
+  };
   const calcularVariacionIngresos = () => {
     const ingresosActuales = facturas
       .filter((f) => f.estado === "pagada")
@@ -191,10 +162,10 @@ function Facturas() {
     return Math.round(
       ((ingresosActuales - ingresosMesAnterior) / ingresosMesAnterior) * 100
     );
-  };
+  };
   const obtenerClientesUnicos = () => {
     return [...new Set(facturas.map((f) => f.cliente).filter(Boolean))];
-  };
+  };
   const statsDisplay = calcularEstadisticas();
   const totalFacturasGlobal = stats.total || 0;
   const porcentajePagadas =
@@ -207,31 +178,12 @@ function Facturas() {
       : 0;
   const variacionIngresos = calcularVariacionIngresos();
   const clientesUnicos = obtenerClientesUnicos();
-  const proximosVencimientos = proximosVencimientosGlobal;
+  const proximosVencimientos = proximosVencimientosGlobal;
   const distribucionEstados = {
     pagada: stats.pagadas || 0,
     pendiente: stats.pendientes || 0,
     vencida: stats.vencidas || 0,
     cancelada: stats.canceladas || 0,
-  };
-
-  const handleInputChange = (e) => {
-    const { name, value, type } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: type === "number" ? (value === "" ? "" : Number(value)) : value,
-    }));
-  };
-
-  const handleEmbarqueChange = (e) => {
-    const embarqueId = e.target.value;
-    const embarqueSeleccionado = embarques.find((emb) => emb._id === embarqueId);
-
-    setFormData((prev) => ({
-      ...prev,
-      embarqueId: embarqueId,
-      cliente: embarqueSeleccionado ? embarqueSeleccionado.cliente : prev.cliente,
-    }));
   };
 
   const handleFiltroChange = (e) => {
@@ -243,76 +195,11 @@ function Facturas() {
     setCurrentPage(1);
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (
-      !formData.idFactura ||
-      !formData.cliente ||
-      !formData.fechaEmision ||
-      !formData.monto
-    ) {
-      toast.error("Por favor complete todos los campos obligatorios");
-      return;
-    }
-
-    try {
-      const facturaData = {
-        idFactura: formData.idFactura.toUpperCase(),
-        cliente: formData.cliente,
-        embarqueId: formData.embarqueId || undefined,
-        fechaEmision: formData.fechaEmision,
-        monto: Number(formData.monto),
-        estado: formData.estado,
-      };
-
-      if (currentFactura) {
-        await updateFacturaRequest(currentFactura._id, facturaData);
-        toast.success("Factura actualizada correctamente");
-      } else {
-        await createFacturaRequest(facturaData);
-        toast.success("Factura creada correctamente");
-      }
-
-      setModalIsOpen(false);
-      setModalIsOpen(false);
-      await Promise.all([
-        cargarFacturas(),
-        cargarStats(),
-        cargarProximosVencimientos()
-      ]);
-      
-      resetForm();
-    } catch (error) {
-      console.error("Error al guardar factura:", error);
-      const errorMessage =
-        error.response?.data?.message || "Error al guardar la factura";
-      toast.error(errorMessage);
-    }
-  };
-
-  const handleEdit = (factura) => {
-    setCurrentFactura(factura);
-    let fechaInput = "";
-    if (factura.fechaEmision) {
-      fechaInput = new Date(factura.fechaEmision).toISOString().split('T')[0];
-    }
-
-    setFormData({
-      idFactura: factura.idFactura || "",
-      cliente: factura.cliente || "",
-      embarqueId: factura.embarqueId?._id || factura.embarqueId || "",
-      fechaEmision: fechaInput,
-      monto: factura.monto || "",
-      estado: factura.estado || "pendiente",
-    });
-    setModalIsOpen(true);
-  };
-
   const handleDelete = async (id) => {
     if (window.confirm("¿Estás seguro de eliminar esta factura?")) {
       try {
         await deleteFacturaRequest(id);
-        toast.success("Factura eliminada correctamente");
+        toast.success("Factura eliminada correctamente");
         await Promise.all([
           cargarFacturas(),
           cargarStats(),
@@ -325,23 +212,6 @@ function Facturas() {
     }
   };
 
-  const resetForm = () => {
-    setFormData({
-      idFactura: "",
-      cliente: "",
-      embarqueId: "",
-      fechaEmision: "",
-      monto: "",
-      estado: "pendiente",
-    });
-    setCurrentFactura(null);
-  };
-
-  const abrirModalCrear = () => {
-    resetForm();
-    setModalIsOpen(true);
-  };
-
   return (
     <div className="max-w-7xl mx-auto px-6 py-6">
       <h1 className="text-2xl font-bold mb-6">Gestión de Facturas</h1>
@@ -349,7 +219,7 @@ function Facturas() {
       <div className="mb-6 flex justify-end">
         {user && user.rol === "admin" && (
           <button
-            onClick={abrirModalCrear}
+            onClick={() => navigate("/facturas/nueva")}
             className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 flex items-center"
           >
             <i className="fas fa-plus mr-2"></i> Nueva Factura
@@ -375,7 +245,7 @@ function Facturas() {
         <FacturasTable
           loading={loading}
           facturasFiltradas={facturas} 
-          handleEdit={handleEdit}
+          handleEdit={(registro) => navigate(`/facturas/${registro._id}/editar`)}
           handleDelete={handleDelete}
           user={user}
         />
@@ -483,18 +353,6 @@ function Facturas() {
           </div>
         </div>
       </div>
-
-      <FacturasForm
-        modalIsOpen={modalIsOpen}
-        setModalIsOpen={setModalIsOpen}
-        currentFactura={currentFactura}
-        handleSubmit={handleSubmit}
-        formData={formData}
-        handleInputChange={handleInputChange}
-        handleEmbarqueChange={handleEmbarqueChange}
-        opcionesEstados={opcionesEstados}
-        embarques={embarques}
-      />
     </div>
   );
 }
