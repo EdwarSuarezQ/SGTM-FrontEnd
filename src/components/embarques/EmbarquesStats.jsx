@@ -4,7 +4,7 @@ const EmbarquesStats = ({
   entregasATiempo,
   pesoTotal,
   porcentajeActivos,
-  variacionPeso,
+  pesoPromedio,
 }) => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
@@ -30,7 +30,7 @@ const EmbarquesStats = ({
               }`}
             ></i>{" "}
             {porcentajeActivos}%
-          </span>
+          </span>{" "}
           del total
         </div>
       </div>
@@ -55,7 +55,7 @@ const EmbarquesStats = ({
               }`}
             ></i>{" "}
             {entregasATiempo}%
-          </span>
+          </span>{" "}
           tasa de éxito
         </div>
       </div>
@@ -70,19 +70,9 @@ const EmbarquesStats = ({
             <i className="fas fa-weight-hanging"></i>
           </div>
         </div>
-        <div className="mt-2 text-sm">
-          <span
-            className={variacionPeso >= 0 ? "text-green-600" : "text-red-600"}
-          >
-            <i
-              className={`fas ${
-                variacionPeso >= 0 ? "fa-arrow-up" : "fa-arrow-down"
-              }`}
-            ></i>{" "}
-            {Math.abs(variacionPeso)}%
-          </span>
-          vs. promedio
-        </div>
+        <p className="mt-2 text-sm text-gray-600">
+          Promedio de <span className="font-medium text-gray-800">{pesoPromedio.toLocaleString()} kg</span> por embarque
+        </p>
       </div>
     </div>
   );

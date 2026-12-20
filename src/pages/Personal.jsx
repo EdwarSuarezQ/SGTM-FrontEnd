@@ -140,19 +140,10 @@ function Personal() {
       total,
     };
   };
-  const calcularVariacionPersonal = () => {
-    const personalActual = personal.length;
-    const personalAnterior = Math.round(personalActual * 0.9);
-    if (personalAnterior === 0) return 0;
-    return Math.round(
-      ((personalActual - personalAnterior) / personalAnterior) * 100
-    );
-  };
   const statsDisplay = calcularEstadisticas();
   const totalPersonalGlobal = stats.total || 0;
   const porcentajeActivos =
     totalPersonalGlobal > 0 ? Math.round((statsDisplay.activos / totalPersonalGlobal) * 100) : 0;
-  const variacionPersonal = calcularVariacionPersonal();
   const estadisticasDepartamentos = DEPARTAMENTOS.map((depto) => {
     const deptoData = stats.porDepartamento?.find(d => d._id === depto);
     return {
@@ -213,7 +204,6 @@ function Personal() {
         total={totalItems} 
         stats={statsDisplay}
         porcentajeActivos={porcentajeActivos}
-        variacionPersonal={variacionPersonal}
       />
 
       <div className="bg-white rounded-lg shadow-md mb-6">

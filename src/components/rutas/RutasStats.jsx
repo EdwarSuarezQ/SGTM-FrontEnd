@@ -26,7 +26,7 @@ const RutasStats = ({ stats }) => {
               }`}
             ></i>
             {stats.porcentajeActivas}%
-          </span>
+          </span>{" "}
           del total
         </div>
       </div>
@@ -57,7 +57,7 @@ const RutasStats = ({ stats }) => {
               }`}
             ></i>
             {stats.distanciaPromedio > 5000 ? "Larga" : "Media"}
-          </span>
+          </span>{" "}
           distancia
         </div>
       </div>
@@ -72,21 +72,10 @@ const RutasStats = ({ stats }) => {
             <i className="fas fa-ship"></i>
           </div>
         </div>
-        <div className="mt-2 text-sm">
-          <span
-            className={
-              stats.variacionViajes >= 0 ? "text-green-600" : "text-red-600"
-            }
-          >
-            <i
-              className={`fas ${
-                stats.variacionViajes >= 0 ? "fa-arrow-up" : "fa-arrow-down"
-              }`}
-            ></i>
-            {Math.abs(stats.variacionViajes)}%
-          </span>
-          vs. promedio
-        </div>
+        <p className="mt-2 text-sm text-gray-600">
+          Entre <span className="font-medium text-gray-800">{stats.rutasTotales}</span>{" "}
+          {stats.rutasTotales === 1 ? "ruta" : "rutas"}
+        </p>
       </div>
     </div>
   );

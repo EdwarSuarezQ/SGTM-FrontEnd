@@ -152,18 +152,6 @@ function Facturas() {
       facturasTotales: stats.total || 0,
     };
   };
-  const calcularVariacionIngresos = () => {
-    const ingresosActuales = facturas
-      .filter((f) => f.estado === "pagada")
-      .reduce((sum, f) => sum + (f.monto || 0), 0);
-
-    const ingresosMesAnterior = ingresosActuales * 0.8;
-    if (ingresosMesAnterior === 0) return 0;
-
-    return Math.round(
-      ((ingresosActuales - ingresosMesAnterior) / ingresosMesAnterior) * 100
-    );
-  };
   const obtenerClientesUnicos = () => {
     return [...new Set(facturas.map((f) => f.cliente).filter(Boolean))];
   };
@@ -177,7 +165,6 @@ function Facturas() {
     totalFacturasGlobal > 0
       ? Math.round((statsDisplay.facturasPendientes / totalFacturasGlobal) * 100)
       : 0;
-  const variacionIngresos = calcularVariacionIngresos();
   const clientesUnicos = obtenerClientesUnicos();
   const proximosVencimientos = proximosVencimientosGlobal;
   const distribucionEstados = {
@@ -237,7 +224,6 @@ function Facturas() {
         stats={statsDisplay}
         porcentajePendientes={porcentajePendientes}
         porcentajePagadas={porcentajePagadas}
-        variacionIngresos={variacionIngresos}
       />
 
       <div className="bg-white rounded-lg shadow-md mb-6">

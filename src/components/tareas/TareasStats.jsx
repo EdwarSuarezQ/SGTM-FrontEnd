@@ -1,11 +1,12 @@
 
-const TareasStats = ({ 
-  tareasPendientes, 
-  eficiencia, 
-  tareasAltaPrioridad, 
-  porcentajePendientes, 
-  diferencia, 
-  porcentajeAltaPrioridad 
+const TareasStats = ({
+  tareasPendientes,
+  eficiencia,
+  tareasCompletadas,
+  totalTareas,
+  tareasAltaPrioridad,
+  porcentajePendientes,
+  porcentajeAltaPrioridad,
 }) => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
@@ -19,10 +20,9 @@ const TareasStats = ({
             <i className="fas fa-tasks"></i>
           </div>
         </div>
-        <div className="mt-2 text-sm">
-          <span className="text-red-600"><i className="fas fa-arrow-up"></i> {porcentajePendientes}%</span>
-          del total
-        </div>
+        <p className="mt-2 text-sm text-gray-600">
+          <span className="font-medium text-gray-800">{porcentajePendientes}%</span> del total
+        </p>
       </div>
 
       <div className="bg-white p-5 rounded-lg shadow-md border-l-4 border-green-500">
@@ -35,10 +35,11 @@ const TareasStats = ({
             <i className="fas fa-check-circle"></i>
           </div>
         </div>
-        <div className="mt-2 text-sm">
-          <span className="text-green-600"><i className="fas fa-arrow-up"></i> {diferencia}%</span>
-          desde la semana pasada
-        </div>
+        <p className="mt-2 text-sm text-gray-600">
+          <span className="font-medium text-gray-800">{tareasCompletadas}</span> de{" "}
+          <span className="font-medium text-gray-800">{totalTareas}</span>{" "}
+          {totalTareas === 1 ? "tarea completada" : "tareas completadas"}
+        </p>
       </div>
 
       <div className="bg-white p-5 rounded-lg shadow-md border-l-4 border-red-500">
@@ -51,10 +52,9 @@ const TareasStats = ({
             <i className="fas fa-exclamation-triangle"></i>
           </div>
         </div>
-        <div className="mt-2 text-sm">
-          <span className="text-red-600"><i className="fas fa-arrow-up"></i> {porcentajeAltaPrioridad}%</span>
-          requieren atención
-        </div>
+        <p className="mt-2 text-sm text-gray-600">
+          <span className="font-medium text-gray-800">{porcentajeAltaPrioridad}%</span> del total
+        </p>
       </div>
     </div>
   );

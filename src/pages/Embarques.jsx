@@ -78,7 +78,7 @@ function Embarques() {
   };
 
   const cargarProximosEmbarques = async () => {
-    try {
+    try {
       const params = {
         page: 1,
         limit: 4,
@@ -152,9 +152,7 @@ function Embarques() {
     totalEmbarquesGlobal > 0
       ? Math.round((embarquesActivos / totalEmbarquesGlobal) * 100)
       : 0;
-  const variacionPeso = stats.avgPeso > 0 
-    ? Math.round(((stats.totalPeso - stats.avgPeso) / stats.avgPeso) * 100) 
-    : 0;
+  const pesoPromedio = Math.round(stats.avgPeso || 0);
   const embarquesRetraso = calcularEmbarquesRetraso(embarques); 
   
   const proximosEmbarques = proximosEmbarquesGlobal;
@@ -232,7 +230,7 @@ function Embarques() {
         entregasATiempo={entregasATiempo}
         pesoTotal={pesoTotal}
         porcentajeActivos={porcentajeActivos}
-        variacionPeso={variacionPeso}
+        pesoPromedio={pesoPromedio}
       />
 
       <div className="bg-white rounded-lg shadow-md mb-6">

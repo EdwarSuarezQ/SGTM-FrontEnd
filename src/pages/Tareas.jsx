@@ -156,8 +156,6 @@ function Tareas() {
     stats.total > 0
       ? Math.round((tareasAltaPrioridad / stats.total) * 100)
       : 0;
-  const eficienciaSemanaPasada = 72;
-  const diferencia = eficiencia - eficienciaSemanaPasada;
   const estadisticasEstado = [
     {
       nombre: "En progreso",
@@ -197,9 +195,10 @@ function Tareas() {
       <TareasStats
         tareasPendientes={tareasPendientes}
         eficiencia={eficiencia}
+        tareasCompletadas={tareasCompletadas}
+        totalTareas={stats.total}
         tareasAltaPrioridad={tareasAltaPrioridad}
         porcentajePendientes={porcentajePendientes}
-        diferencia={diferencia}
         porcentajeAltaPrioridad={porcentajeAltaPrioridad}
       />
 

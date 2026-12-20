@@ -35,9 +35,6 @@ function Almacenes() {
     total: 0,
     capacidadTotal: "0",
     ocupacionPromedio: 0,
-    variacionTotal: 0,
-    variacionOperativos: 0,
-    variacionCapacidad: 0,
   });
   const [proximosMantenimientosGlobal, setProximosMantenimientosGlobal] = useState([]);
   useEffect(() => {
@@ -50,17 +47,10 @@ function Almacenes() {
       const res = await getAlmacenesStatsRequest();
       if (res.data && res.data.success) {
         const data = res.data.data;
-        const variacionTotal = data.total > 0 ? Math.round(Math.random() * 20 - 10) : 0;
-        const variacionOperativos = data.operativos > 0 ? Math.round(Math.random() * 20 - 10) : 0;
-        const variacionCapacidad = data.capacidadTotal > 0 ? Math.round(Math.random() * 15 - 5) : 0;
-
         setEstadisticas({
           ...data,
           capacidadTotal: data.capacidadTotal.toLocaleString(),
-          ocupacionPromedio: Math.round(data.ocupacionPromedio || 0),
-          variacionTotal,
-          variacionOperativos,
-          variacionCapacidad
+          ocupacionPromedio: Math.round(data.ocupacionPromedio || 0)
         });
       }
     } catch (error) {

@@ -72,7 +72,7 @@ function Rutas() {
   };
 
   const cargarProximasSalidas = async () => {
-    try {
+    try {
       const params = {
         page: 1,
         limit: 4,
@@ -149,7 +149,6 @@ function Rutas() {
       regional: stats.regionales || 0,
       costera: stats.costeras || 0,
     };
-    const variacionViajes = 0; 
 
     return {
       rutasActivas,
@@ -158,7 +157,6 @@ function Rutas() {
       distanciaPromedio: Math.round(distanciaPromedio).toLocaleString(),
       totalViajes: totalViajes.toLocaleString(),
       tiposDistribucion,
-      variacionViajes,
       porcentajeActivas:
         rutasTotales > 0 ? Math.round((rutasActivas / rutasTotales) * 100) : 0,
     };

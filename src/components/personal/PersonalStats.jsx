@@ -3,7 +3,6 @@ const PersonalStats = ({
   total,
   stats,
   porcentajeActivos,
-  variacionPersonal,
 }) => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
@@ -17,21 +16,10 @@ const PersonalStats = ({
             <i className="fas fa-users"></i>
           </div>
         </div>
-        <div className="mt-2 text-sm">
-          <span
-            className={
-              variacionPersonal >= 0 ? "text-green-600" : "text-red-600"
-            }
-          >
-            <i
-              className={`fas ${
-                variacionPersonal >= 0 ? "fa-arrow-up" : "fa-arrow-down"
-              }`}
-            ></i>{" "}
-            {Math.abs(variacionPersonal)}%
-          </span>
-          vs. trimestre anterior
-        </div>
+        <p className="mt-2 text-sm text-gray-600">
+          En <span className="font-medium text-gray-800">{stats.departamentos}</span>{" "}
+          {stats.departamentos === 1 ? "departamento" : "departamentos"}
+        </p>
       </div>
 
       <div className="bg-white p-5 rounded-lg shadow-md border-l-4 border-green-500">
@@ -56,7 +44,7 @@ const PersonalStats = ({
               }`}
             ></i>{" "}
             {porcentajeActivos}%
-          </span>
+          </span>{" "}
           tasa de actividad
         </div>
       </div>
@@ -74,7 +62,7 @@ const PersonalStats = ({
         <div className="mt-2 text-sm">
           <span className="text-blue-600">
             <i className="fas fa-chart-bar"></i> {stats.promedioPorDepto}
-          </span>
+          </span>{" "}
           promedio por depto
         </div>
       </div>

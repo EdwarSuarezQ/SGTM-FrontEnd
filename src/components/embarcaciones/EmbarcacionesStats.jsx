@@ -12,25 +12,10 @@ const EmbarcacionesStats = ({ estadisticas }) => {
             <i className="fas fa-ship"></i>
           </div>
         </div>
-        <div className="mt-2 text-sm">
-          <span
-            className={
-              estadisticas.variacionActivas >= 0
-                ? "text-green-600"
-                : "text-red-600"
-            }
-          >
-            <i
-              className={`fas ${
-                estadisticas.variacionActivas >= 0
-                  ? "fa-arrow-up"
-                  : "fa-arrow-down"
-              }`}
-            ></i>{" "}
-            {Math.abs(estadisticas.variacionActivas)}%
-          </span>
-          desde el mes pasado
-        </div>
+        <p className="mt-2 text-sm text-gray-600">
+          <span className="font-medium text-gray-800">{estadisticas.enTransito}</span> en tránsito ·{" "}
+          <span className="font-medium text-gray-800">{estadisticas.enRuta}</span> en ruta
+        </p>
       </div>
 
       <div className="bg-white p-5 rounded-lg shadow-md border-l-4 border-green-500">
@@ -43,25 +28,12 @@ const EmbarcacionesStats = ({ estadisticas }) => {
             <i className="fas fa-anchor"></i>
           </div>
         </div>
-        <div className="mt-2 text-sm">
-          <span
-            className={
-              estadisticas.variacionPuerto >= 0
-                ? "text-green-600"
-                : "text-red-600"
-            }
-          >
-            <i
-              className={`fas ${
-                estadisticas.variacionPuerto >= 0
-                  ? "fa-arrow-up"
-                  : "fa-arrow-down"
-              }`}
-            ></i>{" "}
-            {Math.abs(estadisticas.variacionPuerto)}%
-          </span>
-          desde el mes pasado
-        </div>
+        <p className="mt-2 text-sm text-gray-600">
+          <span className="font-medium text-gray-800">
+            {estadisticas.total > 0 ? Math.round((estadisticas.enPuerto / estadisticas.total) * 100) : 0}%
+          </span>{" "}
+          de la flota
+        </p>
       </div>
 
       <div className="bg-white p-5 rounded-lg shadow-md border-l-4 border-yellow-500">
@@ -74,25 +46,9 @@ const EmbarcacionesStats = ({ estadisticas }) => {
             <i className="fas fa-water"></i>
           </div>
         </div>
-        <div className="mt-2 text-sm">
-          <span
-            className={
-              estadisticas.variacionTotal >= 0
-                ? "text-green-600"
-                : "text-red-600"
-            }
-          >
-            <i
-              className={`fas ${
-                estadisticas.variacionTotal >= 0
-                  ? "fa-arrow-up"
-                  : "fa-arrow-down"
-              }`}
-            ></i>{" "}
-            {Math.abs(estadisticas.variacionTotal)}%
-          </span>
-          desde el mes pasado
-        </div>
+        <p className="mt-2 text-sm text-gray-600">
+          Registradas en el sistema
+        </p>
       </div>
     </div>
   );

@@ -33,9 +33,6 @@ function Embarcaciones() {
     activas: 0,
     enPuerto: 0,
     total: 0,
-    variacionTotal: 0,
-    variacionActivas: 0,
-    variacionPuerto: 0,
     enTransito: 0,
     enRuta: 0,
     pendientes: 0
@@ -54,17 +51,11 @@ function Embarcaciones() {
         const activas = (data.enTransito || 0) + (data.enRuta || 0);
         const enPuerto = data.enPuerto || 0;
         const total = data.total || 0;
-        const variacionTotal = total > 0 ? Math.round((total / Math.max(total - 2, 1) - 1) * 100) : 0;
-        const variacionActivas = activas > 0 ? Math.round((activas / Math.max(activas - 1, 1) - 1) * 100) : 0;
-        const variacionPuerto = enPuerto > 0 ? Math.round((enPuerto / Math.max(enPuerto - 1, 1) - 1) * 100) : 0;
 
         setEstadisticas({
           activas,
           enPuerto,
           total,
-          variacionTotal,
-          variacionActivas,
-          variacionPuerto,
           enTransito: data.enTransito || 0,
           enRuta: data.enRuta || 0,
           pendientes: data.pendientes || 0

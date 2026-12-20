@@ -13,25 +13,10 @@ const AlmacenesStats = ({ estadisticas }) => {
             <i className="fas fa-warehouse"></i>
           </div>
         </div>
-        <div className="mt-2 text-sm">
-          <span
-            className={
-              estadisticas.variacionOperativos >= 0
-                ? "text-green-600"
-                : "text-red-600"
-            }
-          >
-            <i
-              className={`fas ${
-                estadisticas.variacionOperativos >= 0
-                  ? "fa-arrow-up"
-                  : "fa-arrow-down"
-              }`}
-            ></i>{" "}
-            {Math.abs(estadisticas.variacionOperativos)}%
-          </span>
-          desde el mes pasado
-        </div>
+        <p className="mt-2 text-sm text-gray-600">
+          de <span className="font-medium text-gray-800">{estadisticas.total}</span>{" "}
+          {estadisticas.total === 1 ? "almacén registrado" : "almacenes registrados"}
+        </p>
       </div>
 
       <div className="bg-white p-5 rounded-lg shadow-md border-l-4 border-blue-500">
@@ -47,25 +32,10 @@ const AlmacenesStats = ({ estadisticas }) => {
             <i className="fas fa-boxes"></i>
           </div>
         </div>
-        <div className="mt-2 text-sm">
-          <span
-            className={
-              estadisticas.variacionCapacidad >= 0
-                ? "text-green-600"
-                : "text-red-600"
-            }
-          >
-            <i
-              className={`fas ${
-                estadisticas.variacionCapacidad >= 0
-                  ? "fa-arrow-up"
-                  : "fa-arrow-down"
-              }`}
-            ></i>{" "}
-            {Math.abs(estadisticas.variacionCapacidad)}%
-          </span>
-          desde el mes pasado
-        </div>
+        <p className="mt-2 text-sm text-gray-600">
+          entre <span className="font-medium text-gray-800">{estadisticas.total}</span>{" "}
+          {estadisticas.total === 1 ? "almacén" : "almacenes"}
+        </p>
       </div>
 
       <div className="bg-white p-5 rounded-lg shadow-md border-l-4 border-purple-500">

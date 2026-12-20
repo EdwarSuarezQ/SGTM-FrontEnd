@@ -3,7 +3,6 @@ const FacturasStats = ({
   stats,
   porcentajePendientes,
   porcentajePagadas,
-  variacionIngresos,
 }) => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
@@ -29,7 +28,7 @@ const FacturasStats = ({
               }`}
             ></i>
             {porcentajePendientes}%
-          </span>
+          </span>{" "}
           del total
         </div>
       </div>
@@ -56,7 +55,7 @@ const FacturasStats = ({
               }`}
             ></i>
             {porcentajePagadas}%
-          </span>
+          </span>{" "}
           tasa de éxito
         </div>
       </div>
@@ -71,21 +70,10 @@ const FacturasStats = ({
             <i className="fas fa-dollar-sign"></i>
           </div>
         </div>
-        <div className="mt-2 text-sm">
-          <span
-            className={
-              variacionIngresos >= 0 ? "text-green-600" : "text-red-600"
-            }
-          >
-            <i
-              className={`fas ${
-                variacionIngresos >= 0 ? "fa-arrow-up" : "fa-arrow-down"
-              }`}
-            ></i>
-            {Math.abs(variacionIngresos)}%
-          </span>
-          vs. mes anterior
-        </div>
+        <p className="mt-2 text-sm text-gray-600">
+          De <span className="font-medium text-gray-800">{stats.facturasPagadas}</span>{" "}
+          {stats.facturasPagadas === 1 ? "factura pagada" : "facturas pagadas"}
+        </p>
       </div>
     </div>
   );
