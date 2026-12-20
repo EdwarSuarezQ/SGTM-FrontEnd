@@ -26,10 +26,16 @@ API: [SGTM-BackEnd](https://github.com/EdwarSuarezQ/SGTM-BackEnd)
 |---|---|
 | ![Formulario de embarque](docs/formulario.jpg) | ![Menú contraído](docs/menu-contraido.jpg) |
 
+| Carga con esqueletos |
+|---|
+| ![Esqueletos de carga en la lista de embarques](docs/esqueleto.jpg) |
+
 <p align="center">
   <img src="docs/movil-panel.jpg" alt="Panel en móvil" width="260">
   &nbsp;&nbsp;
   <img src="docs/movil-menu.jpg" alt="Menú en móvil" width="260">
+  &nbsp;&nbsp;
+  <img src="docs/movil-esqueleto.jpg" alt="Esqueletos de carga en móvil" width="260">
 </p>
 
 ## Funcionalidades
@@ -42,6 +48,7 @@ API: [SGTM-BackEnd](https://github.com/EdwarSuarezQ/SGTM-BackEnd)
 - **Menú lateral:** en computador, el botón ☰ de la barra superior lo contrae a una franja de íconos (con el nombre al pasar el mouse) y recuerda tu elección; en móvil se abre como panel deslizable.
 - **Estadísticas y exportación** de datos a Excel.
 - **Servidor dormido:** si la API tarda más de 3 s en responder, aparece el aviso «Despertando el servidor…».
+- **Esqueletos de carga:** mientras llegan los datos, tablas, tarjetas, formularios y paneles muestran bloques grises con la forma del contenido en lugar de un indicador giratorio.
 - **Carga por partes:** cada página se descarga solo cuando se visita.
 
 ## Tecnologías
