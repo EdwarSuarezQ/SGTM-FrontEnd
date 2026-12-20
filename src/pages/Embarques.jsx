@@ -14,6 +14,7 @@ import {
   getTextoEstadoEmbarque,
 } from "../utils/helpers";
 import EmbarquesStats from "../components/embarques/EmbarquesStats";
+import { EsqueletoEstadisticas } from "../components/common/Esqueleto";
 import EmbarquesFilter from "../components/embarques/EmbarquesFilter";
 import EmbarquesTable from "../components/embarques/EmbarquesTable";
 import Pagination from "../components/Pagination";
@@ -66,6 +67,8 @@ function Embarques() {
     cargarProximosEmbarques();
   }, []);
 
+  const [cargandoStats, setCargandoStats] = useState(true);
+
   const cargarStats = async () => {
     try {
       const res = await getEmbarquesStatsRequest();
@@ -74,6 +77,8 @@ function Embarques() {
       }
     } catch (error) {
       console.error("Error al cargar estadísticas:", error);
+    } finally {
+      setCargandoStats(false);
     }
   };
 
@@ -225,13 +230,17 @@ function Embarques() {
         )}
       </div>
 
-      <EmbarquesStats
-        embarquesActivos={embarquesActivos}
-        entregasATiempo={entregasATiempo}
-        pesoTotal={pesoTotal}
-        porcentajeActivos={porcentajeActivos}
-        pesoPromedio={pesoPromedio}
-      />
+      {cargandoStats ? (
+        <EsqueletoEstadisticas />
+      ) : (
+        <EmbarquesStats
+          embarquesActivos={embarquesActivos}
+          entregasATiempo={entregasATiempo}
+          pesoTotal={pesoTotal}
+          porcentajeActivos={porcentajeActivos}
+          pesoPromedio={pesoPromedio}
+        />
+      )}
 
       <div className="bg-white rounded-lg shadow-md mb-6">
         <EmbarquesFilter

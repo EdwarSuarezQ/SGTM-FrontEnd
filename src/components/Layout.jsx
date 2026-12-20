@@ -3,7 +3,7 @@ import { Outlet } from "react-router-dom";
 import Navbar from "./Navbar";
 import Sidebar from "./Sidebar";
 import Footer from "./Footer";
-import Loader from "./common/Loader";
+import { EsqueletoPagina } from "./common/Esqueleto";
 import { useAuth } from "../context/useAuth";
 
 const CLAVE_MENU = "sgtm:menu-contraido";
@@ -49,13 +49,7 @@ export default function Layout() {
             </div>
           )}
           <main className="flex-1 p-4 sm:p-6 overflow-x-hidden">
-            <Suspense
-              fallback={
-                <div className="flex justify-center py-24">
-                  <Loader size="lg" color="text-blue-600" />
-                </div>
-              }
-            >
+            <Suspense fallback={<EsqueletoPagina />}>
               <Outlet />
             </Suspense>
           </main>

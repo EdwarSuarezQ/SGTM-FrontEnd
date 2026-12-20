@@ -8,7 +8,7 @@ import {
   ClockIcon,
 } from "@heroicons/react/24/outline";
 import { Link } from "react-router-dom";
-import Loader from "../components/common/Loader";
+import { EsqueletoPanel } from "../components/common/Esqueleto";
 
 export default function MiEspacio() {
   const { user } = useAuth();
@@ -39,19 +39,7 @@ export default function MiEspacio() {
   }, [veTareas]);
 
   if (loading) {
-    return (
-      <div className="max-w-7xl mx-auto px-6 py-6">
-        <div className="flex flex-col justify-center items-center h-64 space-y-4">
-          <Loader size="xl" color="text-blue-600" />
-          <div className="text-center">
-            <p className="text-gray-600 font-medium">Cargando tu espacio...</p>
-            <p className="text-sm text-gray-400 mt-1">
-              Estamos preparando tus tareas y embarques
-            </p>
-          </div>
-        </div>
-      </div>
-    );
+    return <EsqueletoPanel texto="Cargando tu espacio..." tarjetas={2} columnasTarjetas="md:grid-cols-2" />;
   }
 
   return (

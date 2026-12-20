@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
-import Loader from "./Loader";
+import { EsqueletoFormulario } from "./Esqueleto";
 
 export default function PaginaFormulario({
   titulo,
@@ -33,9 +33,7 @@ export default function PaginaFormulario({
       >
         <div className="p-4 sm:p-6 space-y-4 text-sm">
           {cargando ? (
-            <div className="flex justify-center py-16">
-              <Loader size="lg" color="text-blue-600" />
-            </div>
+            <EsqueletoFormulario />
           ) : (
             children
           )}

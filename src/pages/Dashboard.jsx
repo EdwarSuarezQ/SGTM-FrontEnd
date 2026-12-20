@@ -14,7 +14,7 @@ import {
 } from "@heroicons/react/24/outline";
 import { getPersonalRequest, getPersonalStatsRequest } from "../api/personal";
 import { getTareasRequest, getTareasStatsRequest } from "../api/tareas";
-import { getAlmacenesStatsRequest } from "../api/almacenes";
+import { getAlmacenesStatsRequest } from "../api/almacenes";
 import StatCard from "../components/dashboard/StatCard";
 import ActivityList from "../components/dashboard/ActivityList";
 import QuickActions from "../components/dashboard/QuickActions";
@@ -22,7 +22,7 @@ import QuickActions from "../components/dashboard/QuickActions";
 const ACTIVITY_TYPES = {
   TASK: "task",
   USER: "user",
-};
+};
 const getValidDate = (obj) => {
   const dateKeys = [
     "fechaActualizacion",
@@ -40,7 +40,7 @@ const getValidDate = (obj) => {
     }
   }
   return new Date();
-};
+};
 const createPersonalActivities = (personal) => {
   return personal.map((p) => ({
     id: p._id || p.id || `personal-${Math.random().toString(36).substr(2, 9)}`,
@@ -53,7 +53,7 @@ const createPersonalActivities = (personal) => {
     }),
     timestamp: getValidDate(p).getTime(),
   }));
-};
+};
 const createTaskActivities = (tareas) => {
   return tareas.map((t) => {
     const estado = t.estado || t.status || "";
@@ -71,7 +71,7 @@ const createTaskActivities = (tareas) => {
       timestamp: getValidDate(t).getTime(),
     };
   });
-};
+};
 const useDashboardData = () => {
   const { user } = useAuth();
   const [stats, setStats] = useState({
@@ -84,7 +84,7 @@ const useDashboardData = () => {
     actividadesRecientes: [],
   });
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState(null);
   const extractData = useCallback((response) => {
     if (!response?.data) return [];
     const { data } = response;
@@ -94,37 +94,37 @@ const useDashboardData = () => {
     if (data.items && Array.isArray(data.items)) return data.items;
     if (Array.isArray(response)) return response;
     return [];
-  }, []);
+  }, []);
   const fetchDashboardData = useCallback(async () => {
     try {
       setLoading(true);
-      setError(null);
+      setError(null);
       const emptyStats = { data: { data: {} } };
       const emptyList = { data: [] };
 
-      const { rol: userRole } = user || { rol: "empleado" };
+      const { rol: userRole } = user || { rol: "empleado" };
       const [
         personalStatsRes,
         tareasStatsRes,
         almacenesStatsRes,
         personalRecentRes,
         tareasRecentRes
-      ] = await Promise.all([
-        userRole === "admin" ? getPersonalStatsRequest() : Promise.resolve(emptyStats),
-        ["admin", "empleado"].includes(userRole) ? getTareasStatsRequest() : Promise.resolve(emptyStats),
-        ["admin", "empleado"].includes(userRole) ? getAlmacenesStatsRequest() : Promise.resolve(emptyStats),
-        userRole === "admin" ? getPersonalRequest({ limit: 5, sort: "-createdAt" }) : Promise.resolve(emptyList),
+      ] = await Promise.all([
+        userRole === "admin" ? getPersonalStatsRequest() : Promise.resolve(emptyStats),
+        ["admin", "empleado"].includes(userRole) ? getTareasStatsRequest() : Promise.resolve(emptyStats),
+        ["admin", "empleado"].includes(userRole) ? getAlmacenesStatsRequest() : Promise.resolve(emptyStats),
+        userRole === "admin" ? getPersonalRequest({ limit: 5, sort: "-createdAt" }) : Promise.resolve(emptyList),
         ["admin", "empleado"].includes(userRole) ? getTareasRequest({ limit: 5, sort: "-createdAt" }) : Promise.resolve(emptyList)
-      ]);
+      ]);
       const pStats = personalStatsRes.data?.data || {};
       const totalPersonal = pStats.total || 0;
-      const personalActivo = pStats.activos || 0;
+      const personalActivo = pStats.activos || 0;
       const tStats = tareasStatsRes.data?.data || {};
       const tareasPendientes = tStats.pendientes || 0;
-      const tareasCompletadas = tStats.completadas || 0;
+      const tareasCompletadas = tStats.completadas || 0;
       const aStats = almacenesStatsRes.data?.data || {};
       const totalAlmacenes = aStats.total || 0;
-      const almacenesOperativos = aStats.operativos || 0;
+      const almacenesOperativos = aStats.operativos || 0;
       const recentPersonal = extractData(personalRecentRes) || [];
       const recentTareas = extractData(tareasRecentRes) || [];
 
@@ -168,20 +168,10 @@ const useDashboardData = () => {
   return { stats, loading, error, refetch: fetchDashboardData };
 };
 
-import Loader from "../components/common/Loader";
+import { EsqueletoPanel } from "../components/common/Esqueleto";
 const LoadingSpinner = () => (
-  <div className="max-w-7xl mx-auto px-6 py-6">
-    <div className="flex flex-col justify-center items-center h-64 space-y-4">
-      <Loader size="xl" color="text-blue-600" />
-      <div className="text-center">
-        <p className="text-gray-600 font-medium">Cargando dashboard...</p>
-        <p className="text-sm text-gray-400 mt-1">
-          Estamos preparando toda la información
-        </p>
-      </div>
-    </div>
-  </div>
-);
+  <EsqueletoPanel texto="Cargando el panel..." tarjetas={5} columnasTarjetas="md:grid-cols-3 lg:grid-cols-5" />
+);
 const ErrorDisplay = ({ error, onRetry }) => (
   <div className="max-w-7xl mx-auto px-6 py-6">
     <div className="bg-red-50 border-l-4 border-red-400 p-4 mb-6 rounded-r-lg">
@@ -217,7 +207,7 @@ const Dashboard = () => {
       <DashboardContent stats={stats} user={user} onRefresh={refetch} />
     </div>
   );
-};
+};
 const DashboardContent = ({ stats, user, onRefresh }) => {
   const porcentajeActivos =
     stats.totalPersonal > 0

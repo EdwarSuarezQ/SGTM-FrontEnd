@@ -1,10 +1,10 @@
-import Loader from "../common/Loader";
+import { EsqueletoFilasTabla, EsqueletoTarjetas } from "../common/Esqueleto";
 import {
   formatDate,
   getColorEstado,
   getTextoEstado,
   getBadgeInfo,
-} from "../../utils/helpers";
+} from "../../utils/helpers";
 const BadgeTipo = ({ tipo, imo }) => {
   const info = getBadgeInfo(tipo);
 
@@ -45,14 +45,7 @@ const EmbarcacionesTable = ({
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
             {loading ? (
-              <tr>
-                <td colSpan={user && user.rol === "admin" ? "6" : "5"} className="px-6 py-8 text-center text-gray-500">
-                  <div className="flex justify-center items-center">
-                    <Loader size="md" color="text-blue-500" />
-                    <span className="ml-2">Cargando embarcaciones...</span>
-                  </div>
-                </td>
-              </tr>
+              <EsqueletoFilasTabla columnas={user && user.rol === "admin" ? "6" : "5"} texto="Cargando embarcaciones..." />
             ) : embarcacionesFiltradas.length > 0 ? (
               embarcacionesFiltradas.map((embarcacion) => (
                 <tr key={embarcacion._id} className="hover:bg-gray-50">
@@ -90,10 +83,7 @@ const EmbarcacionesTable = ({
 
       <div className="md:hidden">
         {loading ? (
-          <div className="p-8 text-center">
-            <Loader size="md" color="text-blue-500" />
-            <p className="mt-2 text-gray-500">Cargando embarcaciones...</p>
-          </div>
+          <EsqueletoTarjetas texto="Cargando embarcaciones..." />
         ) : embarcacionesFiltradas.length > 0 ? (
           <div className="grid grid-cols-1 gap-4 p-4">
             {embarcacionesFiltradas.map((embarcacion) => (

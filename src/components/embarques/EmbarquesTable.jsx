@@ -1,11 +1,11 @@
-import Loader from "../common/Loader";
+import { EsqueletoFilasTabla, EsqueletoTarjetas } from "../common/Esqueleto";
 import {
   formatDate,
   getColorEstadoEmbarque,
   getTextoEstadoEmbarque,
   getBadgeTipoCarga,
   calcularDiasRestantes,
-} from "../../utils/helpers";
+} from "../../utils/helpers";
 const BadgeTipoCarga = ({ tipoCarga }) => {
   const info = getBadgeTipoCarga(tipoCarga);
 
@@ -45,14 +45,7 @@ const EmbarquesTable = ({
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
             {loading ? (
-              <tr>
-                <td colSpan={user && user.rol === "admin" ? "7" : "6"} className="px-6 py-8 text-center text-gray-500">
-                  <div className="flex justify-center items-center">
-                    <Loader size="md" color="text-blue-500" />
-                    <span className="ml-2">Cargando embarques...</span>
-                  </div>
-                </td>
-              </tr>
+              <EsqueletoFilasTabla columnas={user && user.rol === "admin" ? "7" : "6"} texto="Cargando embarques..." />
             ) : embarquesFiltrados.length > 0 ? (
               embarquesFiltrados.map((embarque) => (
                 <tr key={embarque._id} className="hover:bg-gray-50">
@@ -97,10 +90,7 @@ const EmbarquesTable = ({
 
       <div className="lg:hidden">
         {loading ? (
-          <div className="p-8 text-center">
-            <Loader size="md" color="text-blue-500" />
-            <p className="mt-2 text-gray-500">Cargando embarques...</p>
-          </div>
+          <EsqueletoTarjetas texto="Cargando embarques..." />
         ) : embarquesFiltrados.length > 0 ? (
           <div className="divide-y divide-gray-100">
             {embarquesFiltrados.map((embarque) => (

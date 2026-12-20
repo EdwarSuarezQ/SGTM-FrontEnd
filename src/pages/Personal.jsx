@@ -17,6 +17,7 @@ import {
   getColorDepartamento,
 } from "../utils/helpers";
 import PersonalStats from "../components/personal/PersonalStats";
+import { EsqueletoEstadisticas } from "../components/common/Esqueleto";
 import PersonalFilter from "../components/personal/PersonalFilter";
 import PersonalTable from "../components/personal/PersonalTable";
 import Pagination from "../components/Pagination";
@@ -49,6 +50,8 @@ function Personal() {
     cargarNuevosIngresos();
   }, []);
 
+  const [cargandoStats, setCargandoStats] = useState(true);
+
   const cargarStats = async () => {
     try {
       const res = await getPersonalStatsRequest();
@@ -57,6 +60,8 @@ function Personal() {
       }
     } catch (error) {
       console.error("Error al cargar estadísticas:", error);
+    } finally {
+      setCargandoStats(false);
     }
   };
 
@@ -200,11 +205,15 @@ function Personal() {
         )}
       </div>
 
-      <PersonalStats
-        total={totalItems} 
-        stats={statsDisplay}
-        porcentajeActivos={porcentajeActivos}
-      />
+      {cargandoStats ? (
+        <EsqueletoEstadisticas />
+      ) : (
+        <PersonalStats
+          total={totalItems} 
+          stats={statsDisplay}
+          porcentajeActivos={porcentajeActivos}
+        />
+      )}
 
       <div className="bg-white rounded-lg shadow-md mb-6">
         <PersonalFilter

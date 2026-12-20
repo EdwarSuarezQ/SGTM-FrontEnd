@@ -1,4 +1,4 @@
-import Loader from "../common/Loader";
+import { EsqueletoFilasTabla, EsqueletoTarjetas } from "../common/Esqueleto";
 import {
   getColorEstadoRuta,
   getEstadoTextRuta,
@@ -27,14 +27,7 @@ const RutasTable = ({ loading, rutasFiltradas, handleEdit, handleDelete, user })
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
             {loading ? (
-              <tr>
-                <td colSpan={user && user.rol === "admin" ? "8" : "7"} className="px-6 py-8 text-center text-gray-500">
-                  <div className="flex justify-center items-center">
-                    <Loader size="md" color="text-blue-500" />
-                    <span className="ml-2">Cargando rutas...</span>
-                  </div>
-                </td>
-              </tr>
+              <EsqueletoFilasTabla columnas={user && user.rol === "admin" ? "8" : "7"} texto="Cargando rutas..." />
             ) : rutasFiltradas.length > 0 ? (
               rutasFiltradas.map((ruta) => (
                 <tr key={ruta._id} className="hover:bg-gray-50">
@@ -82,10 +75,7 @@ const RutasTable = ({ loading, rutasFiltradas, handleEdit, handleDelete, user })
 
       <div className="lg:hidden">
         {loading ? (
-          <div className="p-8 text-center">
-            <Loader size="md" color="text-blue-500" />
-            <p className="mt-2 text-gray-500">Cargando rutas...</p>
-          </div>
+          <EsqueletoTarjetas texto="Cargando rutas..." />
         ) : rutasFiltradas.length > 0 ? (
           <div className="divide-y divide-gray-100">
             {rutasFiltradas.map((ruta) => (

@@ -10,6 +10,7 @@ import { toast } from "react-hot-toast";
 import { confirmar, mensajeError } from "../utils/confirmar";
 import { formatDate, getColorEstado, getTextoEstado } from "../utils/helpers";
 import EmbarcacionesStats from "../components/embarcaciones/EmbarcacionesStats";
+import { EsqueletoEstadisticas } from "../components/common/Esqueleto";
 import EmbarcacionesFilter from "../components/embarcaciones/EmbarcacionesFilter";
 import EmbarcacionesTable from "../components/embarcaciones/EmbarcacionesTable";
 import Pagination from "../components/Pagination";
@@ -43,6 +44,8 @@ function Embarcaciones() {
     cargarProximosArribos();
   }, []);
 
+  const [cargandoStats, setCargandoStats] = useState(true);
+
   const cargarStats = async () => {
     try {
       const res = await getEmbarcacionesStatsRequest();
@@ -63,6 +66,8 @@ function Embarcaciones() {
       }
     } catch (error) {
       console.error("Error al cargar estadísticas:", error);
+    } finally {
+      setCargandoStats(false);
     }
   };
 
@@ -218,7 +223,11 @@ function Embarcaciones() {
         )}
       </div>
 
-      <EmbarcacionesStats estadisticas={estadisticas} />
+      {cargandoStats ? (
+        <EsqueletoEstadisticas />
+      ) : (
+        <EmbarcacionesStats estadisticas={estadisticas} />
+      )}
 
       <div className="bg-white rounded-lg shadow-md mb-6">
         <EmbarcacionesFilter

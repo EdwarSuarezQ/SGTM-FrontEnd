@@ -10,6 +10,7 @@ import { toast } from "react-hot-toast";
 import { confirmar, mensajeError } from "../utils/confirmar";
 import { getColorEstadoAlmacen, getTextoEstadoAlmacen } from "../utils/helpers";
 import AlmacenesStats from "../components/almacenes/AlmacenesStats";
+import { EsqueletoEstadisticas } from "../components/common/Esqueleto";
 import AlmacenesFilter from "../components/almacenes/AlmacenesFilter";
 import AlmacenesTable from "../components/almacenes/AlmacenesTable";
 import Pagination from "../components/Pagination";
@@ -42,6 +43,8 @@ function Almacenes() {
     cargarProximosMantenimientos();
   }, []);
 
+  const [cargandoStats, setCargandoStats] = useState(true);
+
   const cargarStats = async () => {
     try {
       const res = await getAlmacenesStatsRequest();
@@ -55,11 +58,13 @@ function Almacenes() {
       }
     } catch (error) {
       console.error("Error al cargar estadísticas:", error);
+    } finally {
+      setCargandoStats(false);
     }
   };
 
   const cargarProximosMantenimientos = async () => {
-    try {
+    try {
       const params = {
         page: 1,
         limit: 4,
@@ -197,7 +202,11 @@ function Almacenes() {
         )}
       </div>
 
-      <AlmacenesStats estadisticas={estadisticas} />
+      {cargandoStats ? (
+        <EsqueletoEstadisticas />
+      ) : (
+        <AlmacenesStats estadisticas={estadisticas} />
+      )}
 
       <div className="bg-white rounded-lg shadow-md mb-6">
         <AlmacenesFilter

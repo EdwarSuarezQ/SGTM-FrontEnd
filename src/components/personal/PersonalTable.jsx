@@ -1,4 +1,4 @@
-import Loader from "../common/Loader";
+import { EsqueletoFilasTabla, EsqueletoTarjetas } from "../common/Esqueleto";
 import { getIniciales, getColorIniciales } from "../../utils/helpers";
 import {
   getEstadoTextPersonal,
@@ -29,14 +29,7 @@ const PersonalTable = ({
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
             {loading ? (
-              <tr>
-                <td colSpan={user && user.rol === "admin" ? "5" : "4"} className="px-6 py-8 text-center text-gray-500">
-                  <div className="flex justify-center items-center">
-                    <Loader size="md" color="text-blue-500" />
-                    <span className="ml-2">Cargando personal...</span>
-                  </div>
-                </td>
-              </tr>
+              <EsqueletoFilasTabla columnas={user && user.rol === "admin" ? "5" : "4"} texto="Cargando personal..." />
             ) : personalFiltrado.length > 0 ? (
               personalFiltrado.map((persona) => (
                 <tr key={persona._id} className="hover:bg-gray-50">
@@ -81,10 +74,7 @@ const PersonalTable = ({
 
       <div className="md:hidden">
         {loading ? (
-          <div className="p-8 text-center">
-            <Loader size="md" color="text-blue-500" />
-            <p className="mt-2 text-gray-500">Cargando personal...</p>
-          </div>
+          <EsqueletoTarjetas texto="Cargando personal..." />
         ) : personalFiltrado.length > 0 ? (
           <div className="divide-y divide-gray-100">
             {personalFiltrado.map((persona) => (

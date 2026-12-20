@@ -1,4 +1,4 @@
-import Loader from "../common/Loader";
+import { EsqueletoFilasTabla, EsqueletoTarjetas } from "../common/Esqueleto";
 import {
   formatCurrency,
   getColorEstadoFactura,
@@ -31,14 +31,7 @@ const FacturasTable = ({
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
             {loading ? (
-              <tr>
-                <td colSpan={user && user.rol === "admin" ? "6" : "5"} className="px-6 py-8 text-center text-gray-500">
-                  <div className="flex justify-center items-center">
-                    <Loader size="md" color="text-blue-500" />
-                    <span className="ml-2">Cargando facturas...</span>
-                  </div>
-                </td>
-              </tr>
+              <EsqueletoFilasTabla columnas={user && user.rol === "admin" ? "6" : "5"} texto="Cargando facturas..." />
             ) : facturasFiltradas.length > 0 ? (
               facturasFiltradas.map((factura) => (
                 <tr key={factura._id} className="hover:bg-gray-50">
@@ -77,10 +70,7 @@ const FacturasTable = ({
 
       <div className="md:hidden">
         {loading ? (
-          <div className="p-8 text-center">
-            <Loader size="md" color="text-blue-500" />
-            <p className="mt-2 text-gray-500">Cargando facturas...</p>
-          </div>
+          <EsqueletoTarjetas texto="Cargando facturas..." />
         ) : facturasFiltradas.length > 0 ? (
           <div className="divide-y divide-gray-100">
             {facturasFiltradas.map((factura) => (

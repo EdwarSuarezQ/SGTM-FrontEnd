@@ -10,6 +10,7 @@ import { toast } from "react-hot-toast";
 import { confirmar, mensajeError } from "../utils/confirmar";
 import { getColorPrioridad, getEstadoText } from "../utils/helpers";
 import TareasStats from "../components/tareas/TareasStats";
+import { EsqueletoEstadisticas } from "../components/common/Esqueleto";
 import TareasFilter from "../components/tareas/TareasFilter";
 import TareasTable from "../components/tareas/TareasTable";
 import Pagination from "../components/Pagination";
@@ -40,6 +41,8 @@ function Tareas() {
     cargarProximasTareas();
   }, []);
 
+  const [cargandoStats, setCargandoStats] = useState(true);
+
   const cargarStats = async () => {
     try {
       const res = await getTareasStatsRequest();
@@ -48,11 +51,13 @@ function Tareas() {
       }
     } catch (error) {
       console.error("Error al cargar estadísticas:", error);
+    } finally {
+      setCargandoStats(false);
     }
   };
 
   const cargarProximasTareas = async () => {
-    try {
+    try {
       const params = {
         page: 1,
         limit: 4,
@@ -192,15 +197,19 @@ function Tareas() {
         )}
       </div>
 
-      <TareasStats
-        tareasPendientes={tareasPendientes}
-        eficiencia={eficiencia}
-        tareasCompletadas={tareasCompletadas}
-        totalTareas={stats.total}
-        tareasAltaPrioridad={tareasAltaPrioridad}
-        porcentajePendientes={porcentajePendientes}
-        porcentajeAltaPrioridad={porcentajeAltaPrioridad}
-      />
+      {cargandoStats ? (
+        <EsqueletoEstadisticas />
+      ) : (
+        <TareasStats
+          tareasPendientes={tareasPendientes}
+          eficiencia={eficiencia}
+          tareasCompletadas={tareasCompletadas}
+          totalTareas={stats.total}
+          tareasAltaPrioridad={tareasAltaPrioridad}
+          porcentajePendientes={porcentajePendientes}
+          porcentajeAltaPrioridad={porcentajeAltaPrioridad}
+        />
+      )}
 
       <div className="bg-white rounded-lg shadow-md mb-6">
         <TareasFilter

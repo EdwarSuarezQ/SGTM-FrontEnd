@@ -1,4 +1,4 @@
-import Loader from '../common/Loader';
+import { EsqueletoFilasTabla, EsqueletoTarjetas } from "../common/Esqueleto";
 import { getIniciales, getColorIniciales, calcularDiasRestantes, getEstadoText } from '../../utils/helpers';
 
 const TareasTable = ({ loading, tareasFiltradas, handleEdit, handleDelete, user }) => {
@@ -18,14 +18,7 @@ const TareasTable = ({ loading, tareasFiltradas, handleEdit, handleDelete, user 
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
             {loading ? (
-              <tr>
-                <td colSpan="6" className="px-6 py-8 text-center text-gray-500">
-                  <div className="flex justify-center items-center">
-                    <Loader size="md" color="text-blue-500" />
-                    <span className="ml-2">Cargando tareas...</span>
-                  </div>
-                </td>
-              </tr>
+              <EsqueletoFilasTabla columnas={6} texto="Cargando tareas..." />
             ) : tareasFiltradas.length > 0 ? (
               tareasFiltradas.map((tarea) => (
                 <tr key={tarea._id} className="hover:bg-gray-50">
@@ -85,10 +78,7 @@ const TareasTable = ({ loading, tareasFiltradas, handleEdit, handleDelete, user 
 
       <div className="md:hidden">
         {loading ? (
-          <div className="p-8 text-center">
-            <Loader size="md" color="text-blue-500" />
-            <p className="mt-2 text-gray-500">Cargando tareas...</p>
-          </div>
+          <EsqueletoTarjetas texto="Cargando tareas..." />
         ) : tareasFiltradas.length > 0 ? (
           <div className="divide-y divide-gray-100">
             {tareasFiltradas.map((tarea) => (

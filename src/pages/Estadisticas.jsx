@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
-import Loader from "../components/common/Loader";
+import { EsqueletoPanel } from "../components/common/Esqueleto";
 import { getEstadisticasRequest } from "../api/estadisticas";
 import { toast } from "react-hot-toast";
 
 function Estadisticas() {
   const [estadisticas, setEstadisticas] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [periodo, setPeriodo] = useState("mes");
+  const [periodo, setPeriodo] = useState("mes");
   useEffect(() => {
     cargarEstadisticas();
   }, []);
@@ -27,11 +27,11 @@ function Estadisticas() {
     } finally {
       setLoading(false);
     }
-  };
+  };
   const calcularPorcentaje = (parcial, total) => {
     if (total === 0) return 0;
     return Math.round((parcial / total) * 100);
-  };
+  };
   const getColorFondo = (index) => {
     const colores = [
       "border-l-4 border-blue-500",
@@ -43,11 +43,7 @@ function Estadisticas() {
   };
 
   if (loading) {
-    return (
-      <div className="flex justify-center py-16">
-        <Loader size="lg" />
-      </div>
-    );
+    return <EsqueletoPanel texto="Cargando estadísticas..." paneles={4} />;
   }
 
   if (!estadisticas) {

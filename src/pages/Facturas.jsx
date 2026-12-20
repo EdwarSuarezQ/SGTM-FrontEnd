@@ -14,6 +14,7 @@ import {
   getEstadoTextFactura,
 } from "../utils/helpers";
 import FacturasStats from "../components/facturas/FacturasStats";
+import { EsqueletoEstadisticas } from "../components/common/Esqueleto";
 import FacturasFilter from "../components/facturas/FacturasFilter";
 import FacturasTable from "../components/facturas/FacturasTable";
 import Pagination from "../components/Pagination";
@@ -55,6 +56,8 @@ function Facturas() {
     cargarProximosVencimientos();
   }, []);
 
+  const [cargandoStats, setCargandoStats] = useState(true);
+
   const cargarStats = async () => {
     try {
       const res = await getFacturasStatsRequest();
@@ -63,6 +66,8 @@ function Facturas() {
       }
     } catch (error) {
       console.error("Error al cargar estadísticas:", error);
+    } finally {
+      setCargandoStats(false);
     }
   };
 
@@ -220,11 +225,15 @@ function Facturas() {
         )}
       </div>
 
-      <FacturasStats
-        stats={statsDisplay}
-        porcentajePendientes={porcentajePendientes}
-        porcentajePagadas={porcentajePagadas}
-      />
+      {cargandoStats ? (
+        <EsqueletoEstadisticas />
+      ) : (
+        <FacturasStats
+          stats={statsDisplay}
+          porcentajePendientes={porcentajePendientes}
+          porcentajePagadas={porcentajePagadas}
+        />
+      )}
 
       <div className="bg-white rounded-lg shadow-md mb-6">
         <FacturasFilter

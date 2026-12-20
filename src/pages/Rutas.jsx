@@ -14,6 +14,7 @@ import {
   getTipoTextRuta,
 } from "../utils/helpers";
 import RutasStats from "../components/rutas/RutasStats";
+import { EsqueletoEstadisticas } from "../components/common/Esqueleto";
 import RutasFilter from "../components/rutas/RutasFilter";
 import RutasTable from "../components/rutas/RutasTable";
 import Pagination from "../components/Pagination";
@@ -60,6 +61,8 @@ function Rutas() {
     cargarProximasSalidas();
   }, []);
 
+  const [cargandoStats, setCargandoStats] = useState(true);
+
   const cargarStats = async () => {
     try {
       const res = await getRutasStatsRequest();
@@ -68,11 +71,13 @@ function Rutas() {
       }
     } catch (error) {
       console.error("Error al cargar estadísticas:", error);
+    } finally {
+      setCargandoStats(false);
     }
   };
 
   const cargarProximasSalidas = async () => {
-    try {
+    try {
       const params = {
         page: 1,
         limit: 4,
@@ -213,7 +218,11 @@ function Rutas() {
         )}
       </div>
 
-      <RutasStats stats={statsDisplay} />
+      {cargandoStats ? (
+        <EsqueletoEstadisticas />
+      ) : (
+        <RutasStats stats={statsDisplay} />
+      )}
 
       <div className="bg-white rounded-lg shadow-md mb-6">
         <RutasFilter
