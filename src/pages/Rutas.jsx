@@ -7,6 +7,7 @@ import {
   getRutasStatsRequest,
 } from "../api/rutas";
 import { toast } from "react-hot-toast";
+import { confirmar, mensajeError } from "../utils/confirmar";
 import {
   getColorEstadoRuta,
   getEstadoTextRuta,
@@ -178,19 +179,24 @@ function Rutas() {
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm("¿Estás seguro de eliminar esta ruta?")) {
-      try {
-        await deleteRutaRequest(id);
-        toast.success("Ruta eliminada correctamente");
-        await Promise.all([
-          cargarRutas(),
-          cargarStats(),
-          cargarProximasSalidas()
-        ]);
-      } catch (error) {
-        console.error("Error al eliminar ruta:", error);
-        toast.error("Error al eliminar la ruta");
-      }
+    const nombre = rutas.find((item) => item._id === id)?.nombre;
+    const confirmado = await confirmar({
+      titulo: "¿Eliminar esta ruta?",
+      mensaje: nombre
+        ? `Se eliminará «${nombre}». Esta acción no se puede deshacer.`
+        : "Esta acción no se puede deshacer.",
+    });
+    if (!confirmado) return;
+    try {
+      await deleteRutaRequest(id);
+      toast.success("Ruta eliminada correctamente");
+      await Promise.all([
+        cargarRutas(),
+        cargarStats(),
+        cargarProximasSalidas()
+      ]);
+    } catch (error) {
+      toast.error(mensajeError(error, "Error al eliminar la ruta"));
     }
   };
 

@@ -7,6 +7,7 @@ import {
   getEmbarquesStatsRequest,
 } from "../api/embarques";
 import { toast } from "react-hot-toast";
+import { confirmar, mensajeError } from "../utils/confirmar";
 import {
   formatDate,
   getColorEstadoEmbarque,
@@ -190,19 +191,24 @@ function Embarques() {
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm("¿Estás seguro de eliminar este embarque?")) {
-      try {
-        await deleteEmbarqueRequest(id);
-        toast.success("Embarque eliminado correctamente");
-        await Promise.all([
-          cargarEmbarques(),
-          cargarStats(),
-          cargarProximosEmbarques()
-        ]);
-      } catch (error) {
-        console.error("Error al eliminar embarque:", error);
-        toast.error("Error al eliminar el embarque");
-      }
+    const nombre = embarques.find((item) => item._id === id)?.numeroGuia;
+    const confirmado = await confirmar({
+      titulo: "¿Eliminar este embarque?",
+      mensaje: nombre
+        ? `Se eliminará «${nombre}». Esta acción no se puede deshacer.`
+        : "Esta acción no se puede deshacer.",
+    });
+    if (!confirmado) return;
+    try {
+      await deleteEmbarqueRequest(id);
+      toast.success("Embarque eliminado correctamente");
+      await Promise.all([
+        cargarEmbarques(),
+        cargarStats(),
+        cargarProximosEmbarques()
+      ]);
+    } catch (error) {
+      toast.error(mensajeError(error, "Error al eliminar el embarque"));
     }
   };
 

@@ -7,6 +7,7 @@ import {
   getFacturasStatsRequest,
 } from "../api/facturas";
 import { toast } from "react-hot-toast";
+import { confirmar, mensajeError } from "../utils/confirmar";
 import {
   formatCurrency,
   getColorEstadoFactura,
@@ -196,19 +197,24 @@ function Facturas() {
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm("¿Estás seguro de eliminar esta factura?")) {
-      try {
-        await deleteFacturaRequest(id);
-        toast.success("Factura eliminada correctamente");
-        await Promise.all([
-          cargarFacturas(),
-          cargarStats(),
-          cargarProximosVencimientos()
-        ]);
-      } catch (error) {
-        console.error("Error al eliminar factura:", error);
-        toast.error("Error al eliminar la factura");
-      }
+    const nombre = facturas.find((item) => item._id === id)?.idFactura;
+    const confirmado = await confirmar({
+      titulo: "¿Eliminar esta factura?",
+      mensaje: nombre
+        ? `Se eliminará «${nombre}». Esta acción no se puede deshacer.`
+        : "Esta acción no se puede deshacer.",
+    });
+    if (!confirmado) return;
+    try {
+      await deleteFacturaRequest(id);
+      toast.success("Factura eliminada correctamente");
+      await Promise.all([
+        cargarFacturas(),
+        cargarStats(),
+        cargarProximosVencimientos()
+      ]);
+    } catch (error) {
+      toast.error(mensajeError(error, "Error al eliminar la factura"));
     }
   };
 

@@ -8,6 +8,7 @@ import {
   getPersonalStatsRequest,
 } from "../api/personal";
 import { toast } from "react-hot-toast";
+import { confirmar, mensajeError } from "../utils/confirmar";
 import {
   getIniciales,
   getColorIniciales,
@@ -172,19 +173,24 @@ function Personal() {
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm("¿Estás seguro de eliminar este empleado?")) {
-      try {
-        await deletePersonalRequest(id);
-        toast.success("Empleado eliminado correctamente");
-        await Promise.all([
-          cargarPersonal(),
-          cargarStats(),
-          cargarNuevosIngresos()
-        ]);
-      } catch (error) {
-        console.error("Error al eliminar personal:", error);
-        toast.error("Error al eliminar el empleado");
-      }
+    const nombre = personal.find((item) => item._id === id)?.nombre;
+    const confirmado = await confirmar({
+      titulo: "¿Eliminar este empleado?",
+      mensaje: nombre
+        ? `Se eliminará «${nombre}». Esta acción no se puede deshacer.`
+        : "Esta acción no se puede deshacer.",
+    });
+    if (!confirmado) return;
+    try {
+      await deletePersonalRequest(id);
+      toast.success("Empleado eliminado correctamente");
+      await Promise.all([
+        cargarPersonal(),
+        cargarStats(),
+        cargarNuevosIngresos()
+      ]);
+    } catch (error) {
+      toast.error(mensajeError(error, "Error al eliminar el empleado"));
     }
   };
 

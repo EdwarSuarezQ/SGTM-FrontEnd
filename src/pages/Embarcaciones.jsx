@@ -7,6 +7,7 @@ import {
   getEmbarcacionesStatsRequest,
 } from "../api/embarcaciones";
 import { toast } from "react-hot-toast";
+import { confirmar, mensajeError } from "../utils/confirmar";
 import { formatDate, getColorEstado, getTextoEstado } from "../utils/helpers";
 import EmbarcacionesStats from "../components/embarcaciones/EmbarcacionesStats";
 import EmbarcacionesFilter from "../components/embarcaciones/EmbarcacionesFilter";
@@ -186,19 +187,24 @@ function Embarcaciones() {
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm("¿Estás seguro de eliminar esta embarcación?")) {
-      try {
-        await deleteEmbarcacionRequest(id);
-        toast.success("Embarcación eliminada correctamente");
-        await Promise.all([
-          cargarEmbarcaciones(),
-          cargarStats(),
-          cargarProximosArribos()
-        ]);
-      } catch (error) {
-        console.error("Error al eliminar embarcación:", error);
-        toast.error("Error al eliminar la embarcación");
-      }
+    const nombre = embarcaciones.find((item) => item._id === id)?.nombre;
+    const confirmado = await confirmar({
+      titulo: "¿Eliminar esta embarcación?",
+      mensaje: nombre
+        ? `Se eliminará «${nombre}». Esta acción no se puede deshacer.`
+        : "Esta acción no se puede deshacer.",
+    });
+    if (!confirmado) return;
+    try {
+      await deleteEmbarcacionRequest(id);
+      toast.success("Embarcación eliminada correctamente");
+      await Promise.all([
+        cargarEmbarcaciones(),
+        cargarStats(),
+        cargarProximosArribos()
+      ]);
+    } catch (error) {
+      toast.error(mensajeError(error, "Error al eliminar la embarcación"));
     }
   };
 

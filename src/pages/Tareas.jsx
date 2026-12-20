@@ -7,6 +7,7 @@ import {
   getTareasStatsRequest,
 } from "../api/tareas";
 import { toast } from "react-hot-toast";
+import { confirmar, mensajeError } from "../utils/confirmar";
 import { getColorPrioridad, getEstadoText } from "../utils/helpers";
 import TareasStats from "../components/tareas/TareasStats";
 import TareasFilter from "../components/tareas/TareasFilter";
@@ -119,19 +120,24 @@ function Tareas() {
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm("¿Estás seguro de eliminar esta tarea?")) {
-      try {
-        await deleteTareaRequest(id);
-        toast.success("Tarea eliminada correctamente");
-        await Promise.all([
-          cargarTareas(),
-          cargarStats(),
-          cargarProximasTareas()
-        ]);
-      } catch (error) {
-        console.error("Error al eliminar la tarea:", error);
-        toast.error("Error al eliminar la tarea");
-      }
+    const nombre = tareas.find((item) => item._id === id)?.titulo;
+    const confirmado = await confirmar({
+      titulo: "¿Eliminar esta tarea?",
+      mensaje: nombre
+        ? `Se eliminará «${nombre}». Esta acción no se puede deshacer.`
+        : "Esta acción no se puede deshacer.",
+    });
+    if (!confirmado) return;
+    try {
+      await deleteTareaRequest(id);
+      toast.success("Tarea eliminada correctamente");
+      await Promise.all([
+        cargarTareas(),
+        cargarStats(),
+        cargarProximasTareas()
+      ]);
+    } catch (error) {
+      toast.error(mensajeError(error, "Error al eliminar la tarea"));
     }
   };
 

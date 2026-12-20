@@ -7,6 +7,7 @@ import {
   getAlmacenesStatsRequest,
 } from "../api/almacenes";
 import { toast } from "react-hot-toast";
+import { confirmar, mensajeError } from "../utils/confirmar";
 import { getColorEstadoAlmacen, getTextoEstadoAlmacen } from "../utils/helpers";
 import AlmacenesStats from "../components/almacenes/AlmacenesStats";
 import AlmacenesFilter from "../components/almacenes/AlmacenesFilter";
@@ -166,19 +167,24 @@ function Almacenes() {
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm("¿Estás seguro de eliminar este almacén?")) {
-      try {
-        await deleteAlmacenRequest(id);
-        toast.success("Almacén eliminado correctamente");
-        await Promise.all([
-          cargarAlmacenes(),
-          cargarStats(),
-          cargarProximosMantenimientos()
-        ]);
-      } catch (error) {
-        console.error("Error al eliminar almacén:", error);
-        toast.error("Error al eliminar el almacén");
-      }
+    const nombre = almacenes.find((item) => item._id === id)?.nombre;
+    const confirmado = await confirmar({
+      titulo: "¿Eliminar este almacén?",
+      mensaje: nombre
+        ? `Se eliminará «${nombre}». Esta acción no se puede deshacer.`
+        : "Esta acción no se puede deshacer.",
+    });
+    if (!confirmado) return;
+    try {
+      await deleteAlmacenRequest(id);
+      toast.success("Almacén eliminado correctamente");
+      await Promise.all([
+        cargarAlmacenes(),
+        cargarStats(),
+        cargarProximosMantenimientos()
+      ]);
+    } catch (error) {
+      toast.error(mensajeError(error, "Error al eliminar el almacén"));
     }
   };
 
