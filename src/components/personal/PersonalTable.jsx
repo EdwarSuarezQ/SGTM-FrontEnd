@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom";
+import { filaClicable, CLASE_FILA_CLICABLE } from "../../utils/filaClicable";
 import { EsqueletoFilasTabla, EsqueletoTarjetas } from "../common/Esqueleto";
 import { getIniciales, getColorIniciales } from "../../utils/helpers";
 import {
@@ -12,6 +14,7 @@ const PersonalTable = ({
   handleDelete,
   user,
 }) => {
+  const navigate = useNavigate();
   return (
     <div className="bg-white rounded-lg shadow-sm">
       <div className="hidden md:block overflow-x-auto">
@@ -32,7 +35,11 @@ const PersonalTable = ({
               <EsqueletoFilasTabla columnas={user && user.rol === "admin" ? "5" : "4"} texto="Cargando personal..." />
             ) : personalFiltrado.length > 0 ? (
               personalFiltrado.map((persona) => (
-                <tr key={persona._id} className="hover:bg-gray-50">
+                <tr
+                key={persona._id}
+                className={`hover:bg-gray-50 ${CLASE_FILA_CLICABLE}`}
+                {...filaClicable(() => navigate(`/personal/${persona._id}`), persona.nombre)}
+              >
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="flex items-center">
                       <div className={`h-10 w-10 rounded-full ${getColorIniciales(persona.nombre)} flex items-center justify-center text-white font-semibold`}>
@@ -78,7 +85,11 @@ const PersonalTable = ({
         ) : personalFiltrado.length > 0 ? (
           <div className="divide-y divide-gray-100">
             {personalFiltrado.map((persona) => (
-              <div key={persona._id} className="p-4 hover:bg-gray-50 transition-colors">
+              <div
+                key={persona._id}
+                className={`p-4 hover:bg-gray-50 transition-colors ${CLASE_FILA_CLICABLE}`}
+                {...filaClicable(() => navigate(`/personal/${persona._id}`), persona.nombre)}
+              >
                 <div className="flex items-center mb-3">
                   <div className={`h-12 w-12 rounded-full ${getColorIniciales(persona.nombre)} flex items-center justify-center text-white font-bold text-lg`}>
                     {getIniciales(persona.nombre)}

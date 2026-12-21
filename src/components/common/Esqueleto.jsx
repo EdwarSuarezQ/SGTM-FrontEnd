@@ -161,3 +161,37 @@ export function EsqueletoPanel({
     </Anunciar>
   );
 }
+
+export function EsqueletoDetalle({ secciones = 2 }) {
+  return (
+    <Anunciar texto="Cargando detalle...">
+      <div className="flex flex-col sm:flex-row sm:justify-between gap-4">
+        <div className="flex-1">
+          <Bloque className="h-3 w-24" />
+          <Bloque className="mt-3 h-7 w-64 max-w-full" />
+          <div className="mt-4 flex gap-2">
+            <Bloque className="h-5 w-20 rounded-full" />
+            <Bloque className="h-5 w-24 rounded-full" />
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <Bloque className="h-9 flex-1 sm:w-24 rounded-md" />
+          <Bloque className="h-9 flex-1 sm:w-24 rounded-md" />
+        </div>
+      </div>
+      {Array.from({ length: secciones }, (_, i) => (
+        <div key={i} className="bg-white rounded-lg shadow-md border border-gray-100 p-4 sm:p-6 mt-6">
+          <Bloque className="h-5 w-40 mb-5" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
+            {Array.from({ length: 4 }, (_, j) => (
+              <div key={j}>
+                <Bloque className="h-3 w-24" />
+                <Bloque className={`mt-2 h-4 ${ANCHOS[(i + j) % ANCHOS.length]}`} />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </Anunciar>
+  );
+}

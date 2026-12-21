@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom";
+import { filaClicable, CLASE_FILA_CLICABLE } from "../../utils/filaClicable";
 import { EsqueletoFilasTabla, EsqueletoTarjetas } from "../common/Esqueleto";
 import {
   formatDate,
@@ -26,6 +28,7 @@ const EmbarquesTable = ({
   handleDelete,
   user,
 }) => {
+  const navigate = useNavigate();
   return (
     <div className="bg-white rounded-lg shadow-sm">
       <div className="hidden lg:block overflow-x-auto">
@@ -48,7 +51,11 @@ const EmbarquesTable = ({
               <EsqueletoFilasTabla columnas={user && user.rol === "admin" ? "7" : "6"} texto="Cargando embarques..." />
             ) : embarquesFiltrados.length > 0 ? (
               embarquesFiltrados.map((embarque) => (
-                <tr key={embarque._id} className="hover:bg-gray-50">
+                <tr
+                key={embarque._id}
+                className={`hover:bg-gray-50 ${CLASE_FILA_CLICABLE}`}
+                {...filaClicable(() => navigate(`/embarques/${embarque._id}`), embarque.numeroGuia)}
+              >
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="text-sm font-medium text-gray-900">{embarque.numeroGuia}</div>
                     <div className="text-xs text-gray-500">Peso: {embarque.peso || 0} kg</div>
@@ -94,7 +101,11 @@ const EmbarquesTable = ({
         ) : embarquesFiltrados.length > 0 ? (
           <div className="divide-y divide-gray-100">
             {embarquesFiltrados.map((embarque) => (
-              <div key={embarque._id} className="p-4 hover:bg-gray-50 transition-colors">
+              <div
+                key={embarque._id}
+                className={`p-4 hover:bg-gray-50 transition-colors ${CLASE_FILA_CLICABLE}`}
+                {...filaClicable(() => navigate(`/embarques/${embarque._id}`), embarque.numeroGuia)}
+              >
                 <div className="flex justify-between items-start mb-3">
                   <div>
                     <h3 className="text-sm font-bold text-gray-900">Guía: {embarque.numeroGuia}</h3>

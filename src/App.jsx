@@ -27,6 +27,13 @@ const RutaFormulario = lazy(() => import("./pages/formularios/RutaFormulario"));
 const EmbarcacionFormulario = lazy(() => import("./pages/formularios/EmbarcacionFormulario"));
 const AlmacenFormulario = lazy(() => import("./pages/formularios/AlmacenFormulario"));
 const PersonalFormulario = lazy(() => import("./pages/formularios/PersonalFormulario"));
+const TareaDetalle = lazy(() => import("./pages/detalles/TareaDetalle"));
+const EmbarqueDetalle = lazy(() => import("./pages/detalles/EmbarqueDetalle"));
+const FacturaDetalle = lazy(() => import("./pages/detalles/FacturaDetalle"));
+const RutaDetalle = lazy(() => import("./pages/detalles/RutaDetalle"));
+const EmbarcacionDetalle = lazy(() => import("./pages/detalles/EmbarcacionDetalle"));
+const AlmacenDetalle = lazy(() => import("./pages/detalles/AlmacenDetalle"));
+const PersonalDetalle = lazy(() => import("./pages/detalles/PersonalDetalle"));
 
 const ADMIN = ["admin"];
 const PERSONAL_INTERNO = ["admin", "empleado"];
@@ -58,6 +65,8 @@ function App() {
             <Route path="inicio" element={<Navigate to="/" replace />} />
             <Route path="embarques" element={<Embarques />} />
             <Route path="facturas" element={<Facturas />} />
+            <Route path="embarques/:id" element={<EmbarqueDetalle />} />
+            <Route path="facturas/:id" element={<FacturaDetalle />} />
             <Route path="perfil" element={<Profile />} />
             <Route path="mi-espacio" element={<MiEspacio />} />
 
@@ -67,6 +76,10 @@ function App() {
               <Route path="embarcaciones" element={<Embarcaciones />} />
               <Route path="almacen" element={<Almacenes />} />
               <Route path="tareas/:id/editar" element={<TareaFormulario />} />
+              <Route path="tareas/:id" element={<TareaDetalle />} />
+              <Route path="rutas/:id" element={<RutaDetalle />} />
+              <Route path="embarcaciones/:id" element={<EmbarcacionDetalle />} />
+              <Route path="almacen/:id" element={<AlmacenDetalle />} />
             </Route>
 
             <Route element={<RequiereRol roles={ADMIN} />}>
@@ -86,6 +99,7 @@ function App() {
               <Route path="almacen/:id/editar" element={<AlmacenFormulario />} />
               <Route path="personal/nuevo" element={<PersonalFormulario />} />
               <Route path="personal/:id/editar" element={<PersonalFormulario />} />
+              <Route path="personal/:id" element={<PersonalDetalle />} />
             </Route>
           </Route>
 

@@ -1,7 +1,10 @@
+import { useNavigate } from "react-router-dom";
+import { filaClicable, CLASE_FILA_CLICABLE } from "../../utils/filaClicable";
 import { EsqueletoFilasTabla, EsqueletoTarjetas } from "../common/Esqueleto";
 import { getIniciales, getColorIniciales, calcularDiasRestantes, getEstadoText } from '../../utils/helpers';
 
 const TareasTable = ({ loading, tareasFiltradas, handleEdit, handleDelete, user }) => {
+  const navigate = useNavigate();
   return (
     <div className="bg-white rounded-lg shadow-sm">
       <div className="hidden md:block overflow-x-auto">
@@ -21,7 +24,11 @@ const TareasTable = ({ loading, tareasFiltradas, handleEdit, handleDelete, user 
               <EsqueletoFilasTabla columnas={6} texto="Cargando tareas..." />
             ) : tareasFiltradas.length > 0 ? (
               tareasFiltradas.map((tarea) => (
-                <tr key={tarea._id} className="hover:bg-gray-50">
+                <tr
+                key={tarea._id}
+                className={`hover:bg-gray-50 ${CLASE_FILA_CLICABLE}`}
+                {...filaClicable(() => navigate(`/tareas/${tarea._id}`), tarea.titulo)}
+              >
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="text-sm font-medium text-gray-900 max-w-[200px] truncate" title={tarea.titulo}>{tarea.titulo}</div>
                     <div className="text-xs text-gray-500 max-w-[200px] truncate" title={tarea.descripcion}>{tarea.descripcion}</div>
@@ -82,7 +89,11 @@ const TareasTable = ({ loading, tareasFiltradas, handleEdit, handleDelete, user 
         ) : tareasFiltradas.length > 0 ? (
           <div className="divide-y divide-gray-100">
             {tareasFiltradas.map((tarea) => (
-              <div key={tarea._id} className="p-4 hover:bg-gray-50 transition-colors">
+              <div
+                key={tarea._id}
+                className={`p-4 hover:bg-gray-50 transition-colors ${CLASE_FILA_CLICABLE}`}
+                {...filaClicable(() => navigate(`/tareas/${tarea._id}`), tarea.titulo)}
+              >
                 <div className="flex justify-between items-start mb-2">
                   <div className="flex-1 pr-2">
                     <h3 className="text-sm font-bold text-gray-900 leading-tight">{tarea.titulo}</h3>

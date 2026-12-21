@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom";
+import { filaClicable, CLASE_FILA_CLICABLE } from "../../utils/filaClicable";
 import { EsqueletoFilasTabla, EsqueletoTarjetas } from "../common/Esqueleto";
 import {
   formatDate,
@@ -27,6 +29,7 @@ const EmbarcacionesTable = ({
   handleDelete,
   user,
 }) => {
+  const navigate = useNavigate();
   return (
     <div className="bg-white rounded-lg shadow-sm">
       <div className="hidden md:block overflow-x-auto">
@@ -48,7 +51,11 @@ const EmbarcacionesTable = ({
               <EsqueletoFilasTabla columnas={user && user.rol === "admin" ? "6" : "5"} texto="Cargando embarcaciones..." />
             ) : embarcacionesFiltradas.length > 0 ? (
               embarcacionesFiltradas.map((embarcacion) => (
-                <tr key={embarcacion._id} className="hover:bg-gray-50">
+                <tr
+                key={embarcacion._id}
+                className={`hover:bg-gray-50 ${CLASE_FILA_CLICABLE}`}
+                {...filaClicable(() => navigate(`/embarcaciones/${embarcacion._id}`), embarcacion.nombre)}
+              >
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="text-sm font-medium text-gray-900 max-w-[200px] truncate">{embarcacion.nombre}</div>
                   </td>
@@ -87,7 +94,11 @@ const EmbarcacionesTable = ({
         ) : embarcacionesFiltradas.length > 0 ? (
           <div className="grid grid-cols-1 gap-4 p-4">
             {embarcacionesFiltradas.map((embarcacion) => (
-              <div key={embarcacion._id} className="bg-gray-50 p-4 rounded-lg border border-gray-100">
+              <div
+                key={embarcacion._id}
+                className={`bg-gray-50 p-4 rounded-lg border border-gray-100 ${CLASE_FILA_CLICABLE}`}
+                {...filaClicable(() => navigate(`/embarcaciones/${embarcacion._id}`), embarcacion.nombre)}
+              >
                 <div className="flex justify-between items-start mb-3">
                   <h3 className="text-sm font-bold text-gray-900">{embarcacion.nombre}</h3>
                   <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium border ${getColorEstado(embarcacion.estado)}`}>

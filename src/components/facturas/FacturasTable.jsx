@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom";
+import { filaClicable, CLASE_FILA_CLICABLE } from "../../utils/filaClicable";
 import { EsqueletoFilasTabla, EsqueletoTarjetas } from "../common/Esqueleto";
 import {
   formatCurrency,
@@ -13,6 +15,7 @@ const FacturasTable = ({
   handleDelete,
   user,
 }) => {
+  const navigate = useNavigate();
   return (
     <div className="bg-white rounded-lg shadow-sm">
       <div className="hidden md:block overflow-x-auto">
@@ -34,7 +37,11 @@ const FacturasTable = ({
               <EsqueletoFilasTabla columnas={user && user.rol === "admin" ? "6" : "5"} texto="Cargando facturas..." />
             ) : facturasFiltradas.length > 0 ? (
               facturasFiltradas.map((factura) => (
-                <tr key={factura._id} className="hover:bg-gray-50">
+                <tr
+                key={factura._id}
+                className={`hover:bg-gray-50 ${CLASE_FILA_CLICABLE}`}
+                {...filaClicable(() => navigate(`/facturas/${factura._id}`), factura.idFactura)}
+              >
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{factura.idFactura}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{factura.cliente}</td>
                   <td className="px-6 py-4 whitespace-nowrap">
@@ -74,7 +81,11 @@ const FacturasTable = ({
         ) : facturasFiltradas.length > 0 ? (
           <div className="divide-y divide-gray-100">
             {facturasFiltradas.map((factura) => (
-              <div key={factura._id} className="p-4 hover:bg-gray-50 transition-colors">
+              <div
+                key={factura._id}
+                className={`p-4 hover:bg-gray-50 transition-colors ${CLASE_FILA_CLICABLE}`}
+                {...filaClicable(() => navigate(`/facturas/${factura._id}`), factura.idFactura)}
+              >
                 <div className="flex justify-between items-start mb-3">
                   <div>
                     <h3 className="text-sm font-bold text-gray-900">Factura: {factura.idFactura}</h3>

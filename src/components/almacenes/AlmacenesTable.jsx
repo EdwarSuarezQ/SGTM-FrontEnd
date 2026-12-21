@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom";
+import { filaClicable, CLASE_FILA_CLICABLE } from "../../utils/filaClicable";
 import { EsqueletoFilasTabla, EsqueletoTarjetas } from "../common/Esqueleto";
 import {
   getColorOcupacion,
@@ -13,6 +15,7 @@ const AlmacenesTable = ({
   handleDelete,
   user,
 }) => {
+  const navigate = useNavigate();
   return (
     <div className="bg-white rounded-lg shadow-sm">
       <div className="hidden md:block overflow-x-auto">
@@ -34,7 +37,11 @@ const AlmacenesTable = ({
               <EsqueletoFilasTabla columnas={user && user.rol === "admin" ? "6" : "5"} texto="Cargando almacenes..." />
             ) : almacenesFiltrados.length > 0 ? (
               almacenesFiltrados.map((almacen) => (
-                <tr key={almacen._id} className="hover:bg-gray-50">
+                <tr
+                key={almacen._id}
+                className={`hover:bg-gray-50 ${CLASE_FILA_CLICABLE}`}
+                {...filaClicable(() => navigate(`/almacen/${almacen._id}`), almacen.nombre)}
+              >
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{almacen.nombre}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{almacen.ubicacion}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
@@ -86,7 +93,11 @@ const AlmacenesTable = ({
         ) : almacenesFiltrados.length > 0 ? (
           <div className="divide-y divide-gray-100">
             {almacenesFiltrados.map((almacen) => (
-              <div key={almacen._id} className="p-4 hover:bg-gray-50 transition-colors">
+              <div
+                key={almacen._id}
+                className={`p-4 hover:bg-gray-50 transition-colors ${CLASE_FILA_CLICABLE}`}
+                {...filaClicable(() => navigate(`/almacen/${almacen._id}`), almacen.nombre)}
+              >
                 <div className="flex justify-between items-start mb-3">
                   <div className="flex-1 pr-2">
                     <h3 className="text-sm font-bold text-gray-900 leading-tight">{almacen.nombre}</h3>
