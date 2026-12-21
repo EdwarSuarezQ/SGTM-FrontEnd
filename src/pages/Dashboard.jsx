@@ -18,6 +18,7 @@ import { getAlmacenesStatsRequest } from "../api/almacenes";
 import StatCard from "../components/dashboard/StatCard";
 import ActivityList from "../components/dashboard/ActivityList";
 import QuickActions from "../components/dashboard/QuickActions";
+import { getEstadoText } from "../utils/helpers";
 
 const ACTIVITY_TYPES = {
   TASK: "task",
@@ -44,6 +45,7 @@ const getValidDate = (obj) => {
 const createPersonalActivities = (personal) => {
   return personal.map((p) => ({
     id: p._id || p.id || `personal-${Math.random().toString(36).substr(2, 9)}`,
+    ruta: p._id ? `/personal/${p._id}` : null,
     type: ACTIVITY_TYPES.USER,
     action: "Registro",
     description: `Nuevo personal: ${p.nombre || p.name || "Sin nombre"}`,
@@ -56,13 +58,11 @@ const createPersonalActivities = (personal) => {
 };
 const createTaskActivities = (tareas) => {
   return tareas.map((t) => {
-    const estado = t.estado || t.status || "";
-    const esCompletada = ["completada", "terminada"].includes(estado.toLowerCase());
-
     return {
       id: t._id || t.id || `task-${Math.random().toString(36).substr(2, 9)}`,
+      ruta: t._id ? `/tareas/${t._id}` : null,
       type: ACTIVITY_TYPES.TASK,
-      action: esCompletada ? "Completada" : "Pendiente",
+      action: getEstadoText(t.estado),
       description: `Tarea: ${t.titulo || t.nombre || t.descripcion || "Tarea sin título"}`,
       time: formatDistanceToNow(getValidDate(t), {
         addSuffix: true,
