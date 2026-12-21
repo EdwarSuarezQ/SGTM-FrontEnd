@@ -1,15 +1,8 @@
 import { getPersonalByIdRequest, deletePersonalRequest } from "../../api/personal";
 import { useDetalleRegistro } from "../../hooks/useDetalleRegistro";
 import PaginaDetalle from "../../components/common/PaginaDetalle";
-import { getColorEstadoPersonal, getEstadoTextPersonal } from "../../utils/helpers";
+import { getColorEstadoPersonal, getEstadoTextPersonal, TIPOS_DOCUMENTO } from "../../utils/helpers";
 import { seccionRegistro } from "../../utils/fechas";
-
-const TIPOS_DOCUMENTO = {
-  1: "Cédula de Ciudadanía",
-  2: "Tarjeta de Identidad",
-  3: "Cédula de Extranjería",
-  4: "Pasaporte",
-};
 
 const ROLES = { 1: "Administrador", 2: "Empleado", 3: "Cliente" };
 

@@ -1,433 +1,258 @@
 import { useState } from "react";
-import { exportDataRequest } from "../api/exportar";
 import { toast } from "react-hot-toast";
-import { exportConfig } from "../utils/exportConfig";
+import {
+  ClipboardDocumentCheckIcon,
+  TruckIcon,
+  CubeIcon,
+  BuildingStorefrontIcon,
+  UserGroupIcon,
+  MapIcon,
+  DocumentTextIcon,
+  ArrowDownTrayIcon,
+} from "@heroicons/react/24/outline";
+import { exportDataRequest } from "../api/exportar";
+import { exportConfig, aFilas } from "../utils/exportConfig";
+import { rangoDeInputs, aParametros } from "../utils/fechas";
+import { mensajeError } from "../utils/confirmar";
 import Loader from "../components/common/Loader";
 
+const ICONOS = {
+  tareas: ClipboardDocumentCheckIcon,
+  embarques: TruckIcon,
+  embarcaciones: CubeIcon,
+  almacen: BuildingStorefrontIcon,
+  personal: UserGroupIcon,
+  rutas: MapIcon,
+  facturas: DocumentTextIcon,
+};
+
+const FORMATOS = [
+  { valor: "excel", texto: "Excel", extension: "xlsx" },
+  { valor: "csv", texto: "CSV", extension: "csv" },
+  { valor: "json", texto: "JSON", extension: "json" },
+];
+
+const FILTROS_VACIOS = { desde: "", hasta: "", estado: "" };
+
+const descargar = (contenido, tipo, nombre) => {
+  const url = URL.createObjectURL(new Blob([contenido], { type: tipo }));
+  const enlace = document.createElement("a");
+  enlace.href = url;
+  enlace.download = nombre;
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+  URL.revokeObjectURL(url);
+};
+
+const celdaCsv = (valor) => {
+  const texto = String(valor);
+  return /[;"\n\r]/.test(texto) ? `"${texto.replace(/"/g, '""')}"` : texto;
+};
+
+const aCsv = (filas, titulos) =>
+  [titulos, ...filas.map((fila) => titulos.map((t) => fila[t]))]
+    .map((linea) => linea.map(celdaCsv).join(";"))
+    .join("\r\n");
+
+const aExcel = async (filas, titulos, hojaNombre) => {
+  const { default: ExcelJS } = await import("exceljs");
+  const libro = new ExcelJS.Workbook();
+  const hoja = libro.addWorksheet(hojaNombre);
+  hoja.columns = titulos.map((titulo) => ({
+    header: titulo,
+    key: titulo,
+    width: Math.min(45, Math.max(titulo.length, ...filas.map((f) => String(f[titulo]).length)) + 2),
+  }));
+  filas.forEach((fila) => hoja.addRow(fila));
+  const cabecera = hoja.getRow(1);
+  cabecera.font = { bold: true, color: { argb: "FFFFFFFF" } };
+  cabecera.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1D4ED8" } };
+  hoja.views = [{ state: "frozen", ySplit: 1 }];
+  return libro.xlsx.writeBuffer();
+};
+
 function ExportarDatos() {
-  const [loading, setLoading] = useState(false);
-  const [recursoSeleccionado, setRecursoSeleccionado] = useState("tareas");
-  const [formato, setFormato] = useState("json");
-  const [filtros, setFiltros] = useState({
-    fechaInicio: "",
-    fechaFin: "",
-    estado: "",
-  });
-  const opcionesRecursos = [
-    { value: "tareas", label: "Tareas", icon: "fas fa-tasks", color: "blue" },
-    {
-      value: "embarques",
-      label: "Embarques",
-      icon: "fas fa-shipping-fast",
-      color: "green",
-    },
-    {
-      value: "embarcaciones",
-      label: "Embarcaciones",
-      icon: "fas fa-ship",
-      color: "purple",
-    },
-    {
-      value: "almacen",
-      label: "Almacenes",
-      icon: "fas fa-warehouse",
-      color: "yellow",
-    },
-    {
-      value: "personal",
-      label: "Personal",
-      icon: "fas fa-users",
-      color: "indigo",
-    },
-    { value: "rutas", label: "Rutas", icon: "fas fa-route", color: "pink" },
-    {
-      value: "facturas",
-      label: "Facturas",
-      icon: "fas fa-file-invoice-dollar",
-      color: "red",
-    },
-  ];
-  const opcionesFormato = [
-    { value: "json", label: "JSON", icon: "fas fa-code" },
-    { value: "csv", label: "CSV", icon: "fas fa-table" },
-    { value: "excel", label: "Excel", icon: "fas fa-file-excel" },
-  ];
+  const [recurso, setRecurso] = useState("tareas");
+  const [formato, setFormato] = useState("excel");
+  const [filtros, setFiltros] = useState(FILTROS_VACIOS);
+  const [exportando, setExportando] = useState(false);
 
-  const handleFiltroChange = (e) => {
-    const { name, value } = e.target;
-    setFiltros((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+  const config = exportConfig[recurso];
+  const hayFiltros = Object.values(filtros).some(Boolean);
+  const fechasInvertidas = filtros.desde && filtros.hasta && filtros.desde > filtros.hasta;
+
+  const elegirRecurso = (valor) => {
+    setRecurso(valor);
+    setFiltros((previos) => ({ ...previos, estado: "" }));
   };
 
-  const handleExportar = async () => {
-    if (!recursoSeleccionado) {
-      toast.error("Por favor selecciona un recurso para exportar");
+  const cambiarFiltro = (e) => setFiltros((previos) => ({ ...previos, [e.target.name]: e.target.value }));
+
+  const exportar = async () => {
+    if (fechasInvertidas) {
+      toast.error("La fecha inicial no puede ser posterior a la final");
       return;
     }
-
-    setLoading(true);
+    setExportando(true);
     try {
-      const res = await exportDataRequest(recursoSeleccionado);
-
-      if (res.data && res.data.success) {
-        await descargarArchivo(res.data, recursoSeleccionado, formato);
-        toast.success(`Datos de ${getRecursoLabel()} exportados correctamente`);
-      } else {
-        toast.error("Error al exportar los datos");
+      const params = {
+        ...aParametros(rangoDeInputs(filtros.desde, filtros.hasta)),
+        ...(filtros.estado ? { estado: filtros.estado } : {}),
+      };
+      const res = await exportDataRequest(recurso, params);
+      const registros = res.data.data;
+      if (registros.length === 0) {
+        toast.error(hayFiltros ? "No hay registros con esos filtros" : "No hay registros para exportar");
+        return;
       }
+
+      const filas = aFilas(recurso, registros);
+      const titulos = config.columnas.map((c) => c.titulo);
+      const { extension } = FORMATOS.find((f) => f.valor === formato);
+      const nombre = `${config.etiqueta.toLowerCase()}_${new Date().toLocaleDateString("en-CA")}.${extension}`;
+
+      if (formato === "excel") {
+        const contenido = await aExcel(filas, titulos, config.etiqueta);
+        descargar(contenido, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", nombre);
+      } else if (formato === "csv") {
+        descargar(`\uFEFF${aCsv(filas, titulos)}`, "text/csv;charset=utf-8", nombre);
+      } else {
+        descargar(JSON.stringify(filas, null, 2), "application/json", nombre);
+      }
+
+      const cantidad = registros.length;
+      toast.success(`Se ${cantidad === 1 ? "exportó 1 registro" : `exportaron ${cantidad} registros`} de ${config.etiqueta.toLowerCase()}`);
     } catch (error) {
-      console.error("Error al exportar:", error);
-      toast.error("Error al exportar los datos");
+      toast.error(mensajeError(error, "No se pudieron exportar los datos"));
     } finally {
-      setLoading(false);
+      setExportando(false);
     }
   };
 
-  const descargarArchivo = async (data, recurso, formato) => {
-    let contenido, tipoMime, extension;
-
-    switch (formato) {
-      case "json":
-        contenido = JSON.stringify(data, null, 2);
-        tipoMime = "application/json";
-        extension = "json";
-        break;
-      case "csv":
-        contenido = convertirACSV(data.data);
-        tipoMime = "text/csv";
-        extension = "csv";
-        break;
-      case "excel":
-        await exportarAExcel(data.data, recurso);
-        return; 
-      default:
-        contenido = JSON.stringify(data, null, 2);
-        tipoMime = "application/json";
-        extension = "json";
-    }
-    const bom = "\uFEFF";
-    const blob = new Blob([bom + contenido], { type: tipoMime });
-    const url = window.URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-
-    const fecha = new Date().toISOString().split("T")[0];
-    const nombreRecurso = getRecursoLabel().toLowerCase();
-    link.download = `${nombreRecurso}_export_${fecha}.${extension}`;
-
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    window.URL.revokeObjectURL(url);
-  };
-
-  const exportarAExcel = async (datos, recurso) => {
-    if (!datos || datos.length === 0) {
-      toast.error("No hay datos para exportar");
-      return;
-    }
-
-    const config = exportConfig[recurso];
-    const { default: ExcelJS } = await import("exceljs");
-    const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet(getRecursoLabel());
-    if (config) {
-      worksheet.columns = config.headers.map((h) => ({
-        header: h.label,
-        key: h.key,
-        width: 20,
-      }));
-      datos.forEach((fila) => {
-        const filaFormateada = {};
-        config.headers.forEach((header) => {
-          let valor = fila[header.key];
-          if (header.formatter) {
-            valor = header.formatter(valor);
-          }
-          filaFormateada[header.key] = valor || "";
-        });
-        worksheet.addRow(filaFormateada);
-      });
-    } else {
-      const headers = Object.keys(datos[0]);
-      worksheet.columns = headers.map((h) => ({
-        header: h,
-        key: h,
-        width: 20,
-      }));
-      datos.forEach((fila) => worksheet.addRow(fila));
-    }
-    worksheet.getRow(1).font = { bold: true };
-    worksheet.getRow(1).fill = {
-      type: "pattern",
-      pattern: "solid",
-      fgColor: { argb: "FF4472C4" },
-    };
-    worksheet.getRow(1).font = { bold: true, color: { argb: "FFFFFFFF" } };
-    worksheet.eachRow((row) => {
-      row.eachCell((cell) => {
-        cell.border = {
-          top: { style: "thin" },
-          left: { style: "thin" },
-          bottom: { style: "thin" },
-          right: { style: "thin" },
-        };
-      });
-    });
-    const buffer = await workbook.xlsx.writeBuffer();
-    const blob = new Blob([buffer], {
-      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    });
-    const url = window.URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-
-    const fecha = new Date().toISOString().split("T")[0];
-    const nombreRecurso = getRecursoLabel().toLowerCase();
-    link.download = `${nombreRecurso}_export_${fecha}.xlsx`;
-
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    window.URL.revokeObjectURL(url);
-  };
-
-  const convertirACSV = (datos) => {
-    if (!datos || datos.length === 0) return "";
-
-    const config = exportConfig[recursoSeleccionado];
-    let cabecerasKeys = [];
-    let cabecerasLabels = [];
-
-    if (config) {
-      cabecerasKeys = config.headers.map((h) => h.key);
-      cabecerasLabels = config.headers.map((h) => h.label);
-    } else {
-      cabecerasKeys = Object.keys(datos[0]);
-      cabecerasLabels = cabecerasKeys;
-    }
-
-    const filas = datos.map((fila) =>
-      cabecerasKeys
-        .map((key, index) => {
-          let valor = fila[key];
-          if (config && config.headers[index].formatter) {
-            valor = config.headers[index].formatter(valor);
-          }
-          if (valor === null || valor === undefined) {
-            valor = "";
-          }
-          const stringValue = String(valor);
-          if (stringValue.includes(";") || stringValue.includes('"')) {
-            return `"${stringValue.replace(/"/g, '""')}"`;
-          }
-          return stringValue;
-        })
-        .join(";")
-    );
-
-    return [cabecerasLabels.join(";"), ...filas].join("\n");
-  };
-
-  const getRecursoLabel = () => {
-    const recurso = opcionesRecursos.find(
-      (r) => r.value === recursoSeleccionado
-    );
-    return recurso ? recurso.label : "Datos";
-  };
-
-  const getRecursoInfo = () => {
-    const recurso = opcionesRecursos.find(
-      (r) => r.value === recursoSeleccionado
-    );
-    return recurso || { label: "", icon: "", color: "gray" };
-  };
-
-  const limpiarFiltros = () => {
-    setFiltros({
-      fechaInicio: "",
-      fechaFin: "",
-      estado: "",
-    });
-  };
-
-  const recursoInfo = getRecursoInfo();
+  const claseCampo =
+    "w-full px-3 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-500";
 
   return (
-    <div className="max-w-4xl mx-auto px-6 py-6">
-      <h1 className="text-2xl font-bold mb-2">Exportar Datos</h1>
-      <p className="text-gray-600 mb-6">
-        Exporta información del sistema en diferentes formatos
-      </p>
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
+      <h1 className="text-2xl font-bold text-gray-900">Exportar datos</h1>
+      <p className="text-gray-600 mt-1 mb-6">Descarga los registros del sistema en Excel, CSV o JSON.</p>
 
-      <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              <i className="fas fa-database mr-2"></i>
-              Seleccionar Recurso
-            </label>
-            <select
-              value={recursoSeleccionado}
-              onChange={(e) => setRecursoSeleccionado(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              {opcionesRecursos.map((recurso) => (
-                <option key={recurso.value} value={recurso.value}>
-                  {recurso.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              <i className="fas fa-file-export mr-2"></i>
-              Formato de Exportación
-            </label>
-            <select
-              value={formato}
-              onChange={(e) => setFormato(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              {opcionesFormato.map((formato) => (
-                <option key={formato.value} value={formato.value}>
-                  {formato.label}
-                </option>
-              ))}
-            </select>
-          </div>
+      <section className="bg-white rounded-lg shadow-md p-5 sm:p-6 mb-6">
+        <h2 className="text-lg font-semibold text-gray-900 mb-4">1. ¿Qué quieres exportar?</h2>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {Object.entries(exportConfig).map(([valor, { etiqueta }]) => {
+            const Icono = ICONOS[valor];
+            const activo = valor === recurso;
+            return (
+              <button
+                key={valor}
+                type="button"
+                aria-pressed={activo}
+                onClick={() => elegirRecurso(valor)}
+                className={`flex items-center gap-3 p-3 rounded-lg border text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                  activo ? "border-blue-500 bg-blue-50 text-blue-800" : "border-gray-200 text-gray-800 hover:border-gray-300 hover:bg-gray-50"
+                }`}
+              >
+                <Icono className={`w-5 h-5 shrink-0 ${activo ? "text-blue-600" : "text-gray-500"}`} />
+                <span className="font-medium">{etiqueta}</span>
+              </button>
+            );
+          })}
         </div>
+      </section>
 
-        <div className="mt-6 p-4 bg-gray-50 rounded-lg">
-          <div className="flex items-center">
-            <div className={`p-3 bg-${recursoInfo.color}-100 rounded-lg mr-4`}>
-              <i
-                className={`${recursoInfo.icon} text-${recursoInfo.color}-600 text-xl`}
-              ></i>
-            </div>
-            <div>
-              <h3 className="text-lg font-semibold text-gray-800">
-                {recursoInfo.label}
-              </h3>
-              <p className="text-sm text-gray-600">
-                Exporta todos los registros de {recursoInfo.label.toLowerCase()}{" "}
-                en el formato seleccionado
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-6">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-gray-800">
-              Filtros de Exportación
-            </h3>
+      <section className="bg-white rounded-lg shadow-md p-5 sm:p-6 mb-6">
+        <div className="flex items-center justify-between gap-4 mb-1">
+          <h2 className="text-lg font-semibold text-gray-900">2. Filtros (opcional)</h2>
+          {hayFiltros && (
             <button
-              onClick={limpiarFiltros}
-              className="text-sm text-gray-600 hover:text-gray-800"
+              type="button"
+              onClick={() => setFiltros(FILTROS_VACIOS)}
+              className="text-sm text-blue-600 hover:text-blue-800"
             >
-              <i className="fas fa-eraser mr-1"></i> Limpiar filtros
+              Quitar filtros
             </button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Fecha Inicio
-              </label>
-              <input
-                type="date"
-                name="fechaInicio"
-                value={filtros.fechaInicio}
-                onChange={handleFiltroChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Fecha Fin
-              </label>
-              <input
-                type="date"
-                name="fechaFin"
-                value={filtros.fechaFin}
-                onChange={handleFiltroChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Estado
-              </label>
-              <input
-                type="text"
-                name="estado"
-                value={filtros.estado}
-                onChange={handleFiltroChange}
-                placeholder="Filtrar por estado"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md"
-              />
-            </div>
-          </div>
+          )}
         </div>
+        <p className="text-sm text-gray-500 mb-4">
+          Las fechas se aplican a la {config.campoFecha.toLowerCase()} de cada registro.
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <label className="block">
+            <span className="block text-sm font-medium text-gray-700 mb-1">{config.campoFecha} desde</span>
+            <input type="date" name="desde" value={filtros.desde} onChange={cambiarFiltro} className={claseCampo} />
+          </label>
+          <label className="block">
+            <span className="block text-sm font-medium text-gray-700 mb-1">{config.campoFecha} hasta</span>
+            <input
+              type="date"
+              name="hasta"
+              value={filtros.hasta}
+              min={filtros.desde || undefined}
+              onChange={cambiarFiltro}
+              className={claseCampo}
+            />
+          </label>
+          <label className="block">
+            <span className="block text-sm font-medium text-gray-700 mb-1">Estado</span>
+            <select name="estado" value={filtros.estado} onChange={cambiarFiltro} className={claseCampo}>
+              <option value="">Todos los estados</option>
+              {config.estados.map(({ valor, texto }) => (
+                <option key={valor} value={valor}>
+                  {texto}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        {fechasInvertidas && (
+          <p className="text-sm text-red-600 mt-3">La fecha inicial no puede ser posterior a la final.</p>
+        )}
+      </section>
 
-        <div className="mt-8 flex justify-center">
+      <section className="bg-white rounded-lg shadow-md p-5 sm:p-6">
+        <h2 className="text-lg font-semibold text-gray-900 mb-4">3. Formato</h2>
+        <div className="flex flex-wrap gap-2 mb-4" role="radiogroup" aria-label="Formato de exportación">
+          {FORMATOS.map(({ valor, texto }) => (
+            <button
+              key={valor}
+              type="button"
+              role="radio"
+              aria-checked={formato === valor}
+              onClick={() => setFormato(valor)}
+              className={`px-4 py-2 rounded-md border text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                formato === valor ? "border-blue-500 bg-blue-50 text-blue-800" : "border-gray-300 text-gray-700 hover:bg-gray-50"
+              }`}
+            >
+              {texto}
+            </button>
+          ))}
+        </div>
+        <p className="text-sm text-gray-500 mb-6">
+          Columnas: {config.columnas.map((c) => c.titulo).join(", ")}.
+        </p>
+        <div className="flex justify-center sm:justify-end">
           <button
-            onClick={handleExportar}
-            disabled={loading}
-            className={`px-8 py-3 rounded-md flex items-center ${
-              loading
-                ? "bg-gray-400 cursor-not-allowed"
-                : "bg-blue-600 hover:bg-blue-700"
-            } text-white font-medium`}
+            type="button"
+            onClick={exportar}
+            disabled={exportando || fechasInvertidas}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-md bg-blue-600 text-white font-medium hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
           >
-            {loading ? (
+            {exportando ? (
               <>
-                <Loader size="sm" color="text-white" className="mr-2" />
+                <Loader size="sm" color="text-white" />
                 Exportando...
               </>
             ) : (
               <>
-                <i className="fas fa-download mr-2"></i>
-                Exportar {getRecursoLabel()}
+                <ArrowDownTrayIcon className="w-5 h-5" />
+                Exportar {config.etiqueta.toLowerCase()}
               </>
             )}
           </button>
         </div>
-      </div>
-
-      <div className="bg-white rounded-lg shadow-md p-6">
-        <h3 className="text-lg font-semibold text-gray-800 mb-4">
-          Recursos Disponibles para Exportar
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {opcionesRecursos.map((recurso) => (
-            <div
-              key={recurso.value}
-              className={`p-4 border rounded-lg cursor-pointer transition-all ${
-                recursoSeleccionado === recurso.value
-                  ? `border-${recurso.color}-500 bg-${recurso.color}-50`
-                  : "border-gray-200 hover:border-gray-300"
-              }`}
-              onClick={() => setRecursoSeleccionado(recurso.value)}
-            >
-              <div className="flex items-center">
-                <div className={`p-2 bg-${recurso.color}-100 rounded-lg mr-3`}>
-                  <i
-                    className={`${recurso.icon} text-${recurso.color}-600`}
-                  ></i>
-                </div>
-                <span className="font-medium text-gray-800">
-                  {recurso.label}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      </section>
     </div>
   );
 }

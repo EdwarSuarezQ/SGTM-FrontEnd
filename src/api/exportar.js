@@ -1,4 +1,4 @@
 import axios from "./axios";
 
-export const exportDataRequest = (recurso) =>
-  axios.get(`/api/export/${recurso}`);
+export const exportDataRequest = (recurso, params) =>
+  axios.get(`/api/export/${recurso}`, { params });

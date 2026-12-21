@@ -281,3 +281,15 @@ export const getColorOcupacion = (ocupacion) => {
   if (ocupacion >= 75) return "bg-yellow-500";
   return "bg-green-500";
 };
+
+export const getTextoPrioridad = (prioridad) => {
+  const map = { alta: "Alta", media: "Media", baja: "Baja" };
+  return map[prioridad] || prioridad;
+};
+
+export const TIPOS_DOCUMENTO = {
+  1: "Cédula de Ciudadanía",
+  2: "Tarjeta de Identidad",
+  3: "Cédula de Extranjería",
+  4: "Pasaporte",
+};
